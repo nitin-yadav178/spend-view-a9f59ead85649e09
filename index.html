@@ -301,6 +301,22 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
 .reimb-amt-input:focus, .reimb-date-input:focus { border-color:var(--accent); }
 .reimb-date-input { width:120px; }
 tr.reimb-full-row td { opacity:0.55; }
+/* ── Person-wise split ── */
+.person-card { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.person-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:20px; }
+.person-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.person-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.person-name { font-size:13px; font-weight:600; color:var(--ink-strong); }
+.person-amt { font-size:26px; font-weight:700; color:var(--ink-strong); letter-spacing:-.5px; }
+.person-meta { font-size:11px; color:var(--muted); margin-top:3px; }
+.person-share-bar { height:6px; border-radius:4px; background:var(--surface-3); overflow:hidden; margin-top:12px; }
+.person-share-fill { height:100%; border-radius:4px; }
+.person-cards-list { font-size:10.5px; color:var(--muted); margin-top:10px; line-height:1.6; }
+.stack-bar { display:flex; height:30px; border-radius:8px; overflow:hidden; margin:6px 0 10px; border:1px solid var(--border); }
+.stack-seg { display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:600; color:#fff; min-width:0; }
+.stack-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:11px; color:var(--muted); }
+.stack-legend span.k { display:inline-flex; align-items:center; gap:6px; }
+.stack-legend i { width:9px; height:9px; border-radius:2px; display:inline-block; }
 </style>
 </head>
 <body>
@@ -323,6 +339,7 @@ tr.reimb-full-row td { opacity:0.55; }
   <div class="view active" id="view-trends"></div>
   <div class="view" id="view-range"></div>
   <div class="view" id="view-reimb"></div>
+  <div class="view" id="view-people"></div>
   <!-- month views injected by JS -->
 </div>
 
@@ -456,8 +473,8 @@ const STATEMENTS = [
     txns: [
       { date:"1 May", merchant:"Moana Eco Lifestyle (Goa)", cat:"Travel", amount:2065, credit:false, card:"HSBC TravelOne" },
       { date:"1 May", merchant:"Pousada (Goa hotel)", cat:"Travel", amount:6850, credit:false, card:"HSBC TravelOne" },
-      { date:"1 May", merchant:"Wellness Forever (Goa)", cat:"Health", amount:499, credit:false, card:"AmEx Platinum" },
-      { date:"1 May", merchant:"Wellness Forever (Goa)", cat:"Health", amount:589, credit:false, card:"AmEx Platinum" },
+      { date:"1 May", merchant:"Wellness Forever (Goa)", cat:"Health", amount:499, credit:false, card:"Amex Platinum Travel" },
+      { date:"1 May", merchant:"Wellness Forever (Goa)", cat:"Health", amount:589, credit:false, card:"Amex Platinum Travel" },
       { date:"2 May", merchant:"Bob's Inn (Goa)", cat:"Travel", amount:780, credit:false, card:"HSBC TravelOne" },
       { date:"2 May", merchant:"Google Play", cat:"Subscriptions & Misc", amount:650, credit:false, card:"Axis Atlas" },
       { date:"2 May", merchant:"House of Memories (Goa)", cat:"Shopping", amount:800, credit:false, card:"HSBC TravelOne" },
@@ -466,7 +483,7 @@ const STATEMENTS = [
       { date:"2 May", merchant:"Swiggy", cat:"Food & Dining", amount:684, credit:false, card:"HSBC TravelOne" },
       { date:"3 May", merchant:"Blinkit", cat:"Grocery + QC", amount:556, credit:false, card:"HSBC TravelOne" },
       { date:"3 May", merchant:"Catamount Education", cat:"Subscriptions & Misc", amount:1003, credit:false, card:"HSBC TravelOne" },
-      { date:"3 May", merchant:"F1.com (subscription, USD 4.99)", cat:"Subscriptions & Misc", amount:493, credit:false, card:"AmEx Platinum" },
+      { date:"3 May", merchant:"F1.com (subscription, USD 4.99)", cat:"Subscriptions & Misc", amount:493, credit:false, card:"Amex Platinum Travel" },
       { date:"3 May", merchant:"Furlenco / Kieraya", cat:"Subscriptions & Misc", amount:7069, credit:false, card:"HSBC TravelOne" },
       { date:"4 May", merchant:"Blinkit", cat:"Grocery + QC", amount:880, credit:false, card:"HSBC TravelOne" },
       { date:"4 May", merchant:"Snabbit", cat:"Home Services", amount:149, credit:false, card:"HSBC TravelOne" },
@@ -483,7 +500,7 @@ const STATEMENTS = [
       { date:"6 May", merchant:"Uber", cat:"Transport", amount:365, credit:false, card:"HSBC TravelOne" },
       { date:"7 May", merchant:"1BHK Kitchen", cat:"Food & Dining", amount:1329, credit:false, card:"HSBC TravelOne" },
       { date:"7 May", merchant:"Uber", cat:"Transport", amount:452, credit:false, card:"HSBC TravelOne" },
-      { date:"7 May", merchant:"Upwork (PayPal, USD 541)", cat:"Subscriptions & Misc", amount:53370, credit:false, card:"AmEx Platinum" },
+      { date:"7 May", merchant:"Upwork (PayPal, USD 541)", cat:"Subscriptions & Misc", amount:53370, credit:false, card:"Amex Platinum Travel" },
       { date:"7 May", merchant:"UrbanClap", cat:"Home Services", amount:638, credit:false, card:"HSBC TravelOne" },
       { date:"8 May", merchant:"Swiggy (net of refund)", cat:"Food & Dining", amount:809, credit:false, card:"HSBC TravelOne" },
       { date:"8 May", merchant:"UrbanClap (x2)", cat:"Home Services", amount:260, credit:false, card:"HSBC TravelOne" },
@@ -523,7 +540,7 @@ const STATEMENTS = [
       { date:"16 May", merchant:"Swiggy", cat:"Food & Dining", amount:2784, credit:false, card:"HSBC TravelOne" },
       { date:"16 May", merchant:"Swiggy", cat:"Food & Dining", amount:5661, credit:false, card:"Axis Atlas" },
       { date:"17 May", merchant:"Blinkit", cat:"Grocery + QC", amount:511, credit:false, card:"HSBC TravelOne" },
-      { date:"17 May", merchant:"CustCap Solutions", cat:"Subscriptions & Misc", amount:2500, credit:false, card:"AmEx Platinum" },
+      { date:"17 May", merchant:"CustCap Solutions", cat:"Subscriptions & Misc", amount:2500, credit:false, card:"Amex Platinum Travel" },
       { date:"17 May", merchant:"MakeMyTrip", cat:"Travel", amount:7317, credit:false, card:"HSBC TravelOne" },
       { date:"17 May", merchant:"Maximize Pay (x2)", cat:"Home Services", amount:2000, credit:false, card:"HSBC TravelOne" },
       { date:"17 May", merchant:"Uber", cat:"Transport", amount:338, credit:false, card:"HSBC TravelOne" },
@@ -582,20 +599,20 @@ const STATEMENTS = [
     label: "Jun 2026",
     txns: [
       { date:"1 Jun", merchant:"BDC Eatopia", cat:"Food & Dining", amount:2006, credit:false, card:"Axis Atlas" },
-      { date:"1 Jun", merchant:"Naturals Belapur", cat:"Home Services", amount:350, credit:false, card:"Axis Neo Rupay" },
+      { date:"1 Jun", merchant:"Naturals Belapur", cat:"Home Services", amount:350, credit:false, card:"Axis Neo/Flipkart" },
       { date:"2 Jun", merchant:"Amazon Pay India", cat:"Shopping", amount:1203, credit:false, card:"HSBC TravelOne" },
-      { date:"2 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:390, credit:false, card:"Axis Neo Rupay" },
+      { date:"2 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:390, credit:false, card:"Axis Neo/Flipkart" },
       { date:"2 Jun", merchant:"Blink Commerce (Swiggy Instamart)", cat:"Grocery + QC", amount:384, credit:false, card:"HSBC TravelOne" },
       { date:"2 Jun", merchant:"Google Play (content)", cat:"Subscriptions & Misc", amount:650, credit:false, card:"Axis Atlas" },
       { date:"2 Jun", merchant:"Hostinger (USD 17)", cat:"Subscriptions & Misc", amount:1569, credit:false, card:"HSBC TravelOne" },
       { date:"2 Jun", merchant:"Uber", cat:"Transport", amount:301, credit:false, card:"HSBC TravelOne" },
       { date:"3 Jun", merchant:"Amazon Pay India", cat:"Shopping", amount:25985, credit:false, card:"HSBC TravelOne" },
       { date:"3 Jun", merchant:"Blink Commerce (Swiggy Instamart)", cat:"Grocery + QC", amount:384, credit:false, card:"HSBC TravelOne" },
-      { date:"3 Jun", merchant:"Dipti Varpe", cat:"Food & Dining", amount:40, credit:false, card:"Axis Neo Rupay" },
+      { date:"3 Jun", merchant:"Dipti Varpe", cat:"Food & Dining", amount:40, credit:false, card:"Axis Neo/Flipkart" },
       { date:"3 Jun", merchant:"MaestroEdge", cat:"Subscriptions & Misc", amount:99, credit:false, card:"HSBC TravelOne" },
       { date:"3 Jun", merchant:"Uber", cat:"Transport", amount:288, credit:false, card:"HSBC TravelOne" },
       { date:"3 Jun", merchant:"Uber", cat:"Transport", amount:320, credit:false, card:"HSBC TravelOne" },
-      { date:"4 Jun", merchant:"Chandrashekar", cat:"Subscriptions & Misc", amount:240, credit:false, card:"Axis Neo Rupay" },
+      { date:"4 Jun", merchant:"Chandrashekar", cat:"Subscriptions & Misc", amount:240, credit:false, card:"Axis Neo/Flipkart" },
       { date:"4 Jun", merchant:"Kieraya Furnishing", cat:"Home & Furniture", amount:7069, credit:false, card:"HSBC TravelOne" },
       { date:"4 Jun", merchant:"Ola", cat:"Transport", amount:1100, credit:false, card:"Axis Atlas" },
       { date:"4 Jun", merchant:"Uber (x2)", cat:"Transport", amount:418, credit:false, card:"Axis Atlas" },
@@ -605,8 +622,8 @@ const STATEMENTS = [
       { date:"5 Jun", merchant:"Uber", cat:"Transport", amount:108, credit:false, card:"HSBC TravelOne" },
       { date:"5 Jun", merchant:"Uber", cat:"Transport", amount:325, credit:false, card:"HSBC TravelOne" },
       { date:"5 Jun", merchant:"Uber (x2)", cat:"Transport", amount:479, credit:false, card:"Axis Atlas" },
-      { date:"6 Jun", merchant:"Aarti Gupta", cat:"Subscriptions & Misc", amount:27, credit:false, card:"Axis Neo Rupay" },
-      { date:"6 Jun", merchant:"Effingut Breweries", cat:"Food & Dining", amount:1489, credit:false, card:"Axis Neo Rupay" },
+      { date:"6 Jun", merchant:"Aarti Gupta", cat:"Subscriptions & Misc", amount:27, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"6 Jun", merchant:"Effingut Breweries", cat:"Food & Dining", amount:1489, credit:false, card:"Axis Neo/Flipkart" },
       { date:"6 Jun", merchant:"Google Play (app)", cat:"Subscriptions & Misc", amount:100, credit:false, card:"Axis Atlas" },
       { date:"6 Jun", merchant:"MaestroEdge", cat:"Subscriptions & Misc", amount:129, credit:false, card:"HSBC TravelOne" },
       { date:"6 Jun", merchant:"Uber", cat:"Transport", amount:50, credit:false, card:"HSBC TravelOne" },
@@ -615,56 +632,56 @@ const STATEMENTS = [
       { date:"7 Jun", merchant:"Uber", cat:"Transport", amount:399, credit:false, card:"HSBC TravelOne" },
       { date:"7 Jun", merchant:"Uber", cat:"Transport", amount:354, credit:false, card:"HSBC TravelOne" },
       { date:"7 Jun", merchant:"Uber", cat:"Transport", amount:58, credit:false, card:"Axis Atlas" },
-      { date:"8 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:24, credit:false, card:"Axis Neo Rupay" },
+      { date:"8 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:24, credit:false, card:"Axis Neo/Flipkart" },
       { date:"8 Jun", merchant:"Blinkit", cat:"Grocery + QC", amount:962, credit:false, card:"HSBC TravelOne" },
       { date:"8 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:826, credit:false, card:"Axis Atlas" },
       { date:"8 Jun", merchant:"Uber", cat:"Transport", amount:375, credit:false, card:"Axis Atlas" },
-      { date:"9 Jun", merchant:"Dipti Varpe", cat:"Food & Dining", amount:45, credit:false, card:"Axis Neo Rupay" },
+      { date:"9 Jun", merchant:"Dipti Varpe", cat:"Food & Dining", amount:45, credit:false, card:"Axis Neo/Flipkart" },
       { date:"9 Jun", merchant:"Snabbit", cat:"Home Services", amount:129, credit:false, card:"HSBC TravelOne" },
-      { date:"10 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:36, credit:false, card:"Axis Neo Rupay" },
-      { date:"10 Jun", merchant:"Hotel Bhagat Tarachand", cat:"Food & Dining", amount:126, credit:false, card:"Axis Neo Rupay" },
+      { date:"10 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:36, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"10 Jun", merchant:"Hotel Bhagat Tarachand", cat:"Food & Dining", amount:126, credit:false, card:"Axis Neo/Flipkart" },
       { date:"10 Jun", merchant:"Lovable (AI tool)", cat:"Subscriptions & Misc", amount:495, credit:false, card:"HSBC TravelOne" },
-      { date:"10 Jun", merchant:"Shreeji Pharma", cat:"Health", amount:145, credit:false, card:"Axis Neo Rupay" },
-      { date:"11 Jun", merchant:"Airtel", cat:"Subscriptions & Misc", amount:1049, credit:false, card:"Axis Neo Rupay" },
+      { date:"10 Jun", merchant:"Shreeji Pharma", cat:"Health", amount:145, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"11 Jun", merchant:"Airtel", cat:"Subscriptions & Misc", amount:1049, credit:false, card:"Axis Neo/Flipkart" },
       { date:"11 Jun", merchant:"Uber", cat:"Transport", amount:244, credit:false, card:"HSBC TravelOne" },
       { date:"11 Jun", merchant:"Uber", cat:"Transport", amount:337, credit:false, card:"HSBC TravelOne" },
       { date:"11 Jun", merchant:"Uber", cat:"Transport", amount:471, credit:false, card:"Axis Atlas" },
       { date:"11 Jun", merchant:"YouTube", cat:"Subscriptions & Misc", amount:479, credit:false, card:"Axis Atlas" },
-      { date:"12 Jun", merchant:"Domino's Pizza", cat:"Food & Dining", amount:1695, credit:false, card:"Axis Neo Rupay" },
+      { date:"12 Jun", merchant:"Domino's Pizza", cat:"Food & Dining", amount:1695, credit:false, card:"Axis Neo/Flipkart" },
       { date:"12 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:1290, credit:false, card:"Axis Atlas" },
       { date:"12 Jun", merchant:"Uber", cat:"Transport", amount:265, credit:false, card:"HSBC TravelOne" },
       { date:"12 Jun", merchant:"Zepto (x2)", cat:"Grocery + QC", amount:379, credit:false, card:"Axis Atlas" },
-      { date:"13 Jun", merchant:"Murli", cat:"Food & Dining", amount:200, credit:false, card:"Axis Neo Rupay" },
-      { date:"13 Jun", merchant:"Saheel Beer Shop", cat:"Food & Dining", amount:770, credit:false, card:"Axis Neo Rupay" },
+      { date:"13 Jun", merchant:"Murli", cat:"Food & Dining", amount:200, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"13 Jun", merchant:"Saheel Beer Shop", cat:"Food & Dining", amount:770, credit:false, card:"Axis Neo/Flipkart" },
       { date:"13 Jun", merchant:"Zepto", cat:"Grocery + QC", amount:186, credit:false, card:"Axis Atlas" },
       { date:"14 Jun", merchant:"Amazon Pay India", cat:"Shopping", amount:9903, credit:false, card:"HSBC TravelOne" },
       { date:"14 Jun", merchant:"Uber", cat:"Transport", amount:406, credit:false, card:"HSBC TravelOne" },
-      { date:"15 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:12, credit:false, card:"Axis Neo Rupay" },
+      { date:"15 Jun", merchant:"Bharat Kumar", cat:"Food & Dining", amount:12, credit:false, card:"Axis Neo/Flipkart" },
       { date:"15 Jun", merchant:"Le Salon Cafe", cat:"Food & Dining", amount:5038, credit:false, card:"Axis Atlas" },
       { date:"15 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:883, credit:false, card:"Axis Atlas" },
-      { date:"16 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:270, credit:false, card:"Axis Neo Rupay" },
+      { date:"16 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:270, credit:false, card:"Axis Neo/Flipkart" },
       { date:"16 Jun", merchant:"Femtoarts", cat:"Shopping", amount:1999, credit:false, card:"Axis Atlas" },
-      { date:"16 Jun", merchant:"PVR Inox", cat:"Subscriptions & Misc", amount:1330, credit:false, card:"Axis Neo Rupay" },
-      { date:"16 Jun", merchant:"PVR Inox", cat:"Subscriptions & Misc", amount:540, credit:false, card:"Axis Neo Rupay" },
+      { date:"16 Jun", merchant:"PVR Inox", cat:"Subscriptions & Misc", amount:1330, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"16 Jun", merchant:"PVR Inox", cat:"Subscriptions & Misc", amount:540, credit:false, card:"Axis Neo/Flipkart" },
       { date:"16 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:853, credit:false, card:"HSBC TravelOne" },
       { date:"17 Jun", merchant:"Blinkit", cat:"Grocery + QC", amount:299, credit:false, card:"HSBC TravelOne" },
       { date:"17 Jun", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:26898, credit:false, card:"HSBC TravelOne", note:"DEL-BOM · Meenakshi/Nitin/Shubham" },
       { date:"17 Jun", merchant:"Healthmart Chemist", cat:"Health", amount:713, credit:false, card:"Axis Atlas" },
       { date:"17 Jun", merchant:"One97 (Paytm)", cat:"Shopping", amount:26771, credit:false, card:"HSBC TravelOne" },
-      { date:"17 Jun", merchant:"Reliance (fuel)", cat:"Transport", amount:150, credit:false, card:"Axis Neo Rupay" },
+      { date:"17 Jun", merchant:"Reliance (fuel)", cat:"Transport", amount:150, credit:false, card:"Axis Neo/Flipkart" },
       { date:"17 Jun", merchant:"Skin Aura", cat:"Health", amount:800, credit:false, card:"Axis Atlas" },
       { date:"17 Jun", merchant:"Third Wave Coffee", cat:"Food & Dining", amount:315, credit:false, card:"Axis Atlas" },
-      { date:"18 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:110, credit:false, card:"Axis Neo Rupay" },
-      { date:"18 Jun", merchant:"Lenskart", cat:"Shopping", amount:1618, credit:false, card:"Axis Neo Rupay" },
+      { date:"18 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:110, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"18 Jun", merchant:"Lenskart", cat:"Shopping", amount:1618, credit:false, card:"Axis Neo/Flipkart" },
       { date:"18 Jun", merchant:"NMACC Food & Beverage", cat:"Food & Dining", amount:180, credit:false, card:"HSBC TravelOne" },
       { date:"18 Jun", merchant:"NMACC Food & Beverage (x2)", cat:"Food & Dining", amount:1740, credit:false, card:"Axis Atlas" },
-      { date:"18 Jun", merchant:"Reliance (fuel)", cat:"Transport", amount:150, credit:false, card:"Axis Neo Rupay" },
+      { date:"18 Jun", merchant:"Reliance (fuel)", cat:"Transport", amount:150, credit:false, card:"Axis Neo/Flipkart" },
       { date:"18 Jun", merchant:"Snabbit", cat:"Home Services", amount:129, credit:false, card:"HSBC TravelOne" },
       { date:"18 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:420, credit:false, card:"HSBC TravelOne" },
       { date:"18 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:774, credit:false, card:"Axis Atlas" },
       { date:"18 Jun", merchant:"Uber", cat:"Transport", amount:213, credit:false, card:"Axis Atlas" },
       { date:"18 Jun", merchant:"UrbanClap", cat:"Home Services", amount:1658, credit:false, card:"HSBC TravelOne" },
-      { date:"19 Jun", merchant:"Sharad Kale (services)", cat:"Subscriptions & Misc", amount:240, credit:false, card:"Axis Neo Rupay" },
+      { date:"19 Jun", merchant:"Sharad Kale (services)", cat:"Subscriptions & Misc", amount:240, credit:false, card:"Axis Neo/Flipkart" },
       { date:"19 Jun", merchant:"Swiggy", cat:"Food & Dining", amount:1691, credit:false, card:"HSBC TravelOne" },
       { date:"19 Jun", merchant:"Uber (x3)", cat:"Transport", amount:1012, credit:false, card:"Axis Atlas" },
       { date:"20 Jun", merchant:"Panchgaon Restaurant", cat:"Food & Dining", amount:3533, credit:false, card:"HSBC TravelOne" },
@@ -672,11 +689,11 @@ const STATEMENTS = [
       { date:"20 Jun", merchant:"Uber (x2)", cat:"Transport", amount:670, credit:false, card:"Axis Atlas" },
       { date:"21 Jun", merchant:"Anthropic Claude Sub (USD 23.60)", cat:"Subscriptions & Misc", amount:2231, credit:false, card:"Axis Atlas" },
       { date:"21 Jun", merchant:"Encalm Hospitality (lounge, x2)", cat:"Travel", amount:3700, credit:false, card:"Axis Atlas" },
-      { date:"21 Jun", merchant:"Krispy Kreme", cat:"Food & Dining", amount:380, credit:false, card:"Axis Neo Rupay" },
-      { date:"22 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:370, credit:false, card:"Axis Neo Rupay" },
-      { date:"22 Jun", merchant:"Dhirendra Kumar", cat:"Food & Dining", amount:50, credit:false, card:"Axis Neo Rupay" },
+      { date:"21 Jun", merchant:"Krispy Kreme", cat:"Food & Dining", amount:380, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"22 Jun", merchant:"Beneeco", cat:"Food & Dining", amount:370, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"22 Jun", merchant:"Dhirendra Kumar", cat:"Food & Dining", amount:50, credit:false, card:"Axis Neo/Flipkart" },
       { date:"22 Jun", merchant:"Google Play (app)", cat:"Subscriptions & Misc", amount:1999, credit:false, card:"Axis Atlas" },
-      { date:"22 Jun", merchant:"Saheel Beer Shop", cat:"Food & Dining", amount:1845, credit:false, card:"Axis Neo Rupay" },
+      { date:"22 Jun", merchant:"Saheel Beer Shop", cat:"Food & Dining", amount:1845, credit:false, card:"Axis Neo/Flipkart" },
       { date:"23 Jun", merchant:"Forex fee + GST", cat:"Subscriptions & Misc", amount:92, credit:false, card:"Axis Atlas" },
       { date:"23 Jun", merchant:"Snabbit", cat:"Home Services", amount:109, credit:false, card:"HSBC TravelOne" },
       { date:"23 Jun", merchant:"Uber", cat:"Transport", amount:251, credit:false, card:"HSBC TravelOne" },
@@ -998,33 +1015,33 @@ const STATEMENTS = [
       { date:"23 Aug", merchant:"Forex fee + GST", cat:"Subscriptions & Misc", amount:93.3, credit:false, card:"Axis Atlas" },
       { date:"23 Aug", merchant:"TFS Gurgaon Airport", cat:"Food & Dining", amount:2425.5, credit:false, card:"Axis Atlas" },
       { date:"23 Aug", merchant:"Travel Retail Services", cat:"Travel", amount:160, credit:false, card:"Axis Atlas" },
-      { date:"24 Aug", merchant:"Vijay Kumar (UPI)", cat:"Shopping", amount:440, credit:false, card:"Axis Neo Rupay" },
-      { date:"24 Aug", merchant:"Vijay Kumar Folowers (UPI)", cat:"Shopping", amount:150, credit:false, card:"Axis Neo Rupay" },
+      { date:"24 Aug", merchant:"Vijay Kumar (UPI)", cat:"Shopping", amount:440, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"24 Aug", merchant:"Vijay Kumar Folowers (UPI)", cat:"Shopping", amount:150, credit:false, card:"Axis Neo/Flipkart" },
       { date:"25 Aug", merchant:"Airport Lounge", cat:"Travel", amount:2, credit:false, card:"Axis Atlas", note:"nets to zero with same-day refund" },
       { date:"25 Aug", merchant:"Airport Lounge (refund)", cat:"Travel", amount:2, credit:true, card:"Axis Atlas" },
       { date:"25 Aug", merchant:"Amazon", cat:"Shopping", amount:309.13, credit:false, card:"HSBC TravelOne" },
-      { date:"25 Aug", merchant:"Ankita Rani (UPI)", cat:"Food & Dining", amount:30, credit:false, card:"Axis Neo Rupay" },
-      { date:"25 Aug", merchant:"Green SM India", cat:"Travel", amount:600.15, credit:false, card:"Axis Neo Rupay" },
+      { date:"25 Aug", merchant:"Ankita Rani (UPI)", cat:"Food & Dining", amount:30, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"25 Aug", merchant:"Green SM India", cat:"Travel", amount:600.15, credit:false, card:"Axis Neo/Flipkart" },
       { date:"25 Aug", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:6385.2, credit:false, card:"HSBC TravelOne", note:"Grandma death travel" },
       { date:"25 Aug", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:70556, credit:false, card:"HSBC TravelOne", note:"Work trip to US", reimbursable:true },
       { date:"25 Aug", merchant:"Neo Travel DP 19", cat:"Travel", amount:1398, credit:false, card:"HSBC TravelOne" },
-      { date:"25 Aug", merchant:"Nitin Saini So Sh Bhagwa (UPI)", cat:"Shopping", amount:15, credit:false, card:"Axis Neo Rupay" },
+      { date:"25 Aug", merchant:"Nitin Saini So Sh Bhagwa (UPI)", cat:"Shopping", amount:15, credit:false, card:"Axis Neo/Flipkart" },
       { date:"25 Aug", merchant:"Travel Food Services", cat:"Food & Dining", amount:210, credit:false, card:"HSBC TravelOne" },
       { date:"25 Aug", merchant:"Uber", cat:"Transport", amount:15.8, credit:false, card:"Axis Atlas" },
-      { date:"26 Aug", merchant:"BDC Eatopia Hospitality (Malgudi)", cat:"Food & Dining", amount:1869, credit:false, card:"Axis Neo Rupay" },
+      { date:"26 Aug", merchant:"BDC Eatopia Hospitality (Malgudi)", cat:"Food & Dining", amount:1869, credit:false, card:"Axis Neo/Flipkart" },
       { date:"26 Aug", merchant:"Central Board of Direct Taxes (PayU)", cat:"Taxes", amount:74288.95, credit:false, card:"Amex Platinum Travel", note:"Taxes", reimbursable:true },
       { date:"26 Aug", merchant:"Fuel convenience fee (1%)", cat:"Transport", amount:37.63, credit:false, card:"Amex Platinum Travel" },
-      { date:"26 Aug", merchant:"Mehvish Gents Salon", cat:"Shopping", amount:100, credit:false, card:"Axis Neo Rupay" },
+      { date:"26 Aug", merchant:"Mehvish Gents Salon", cat:"Shopping", amount:100, credit:false, card:"Axis Neo/Flipkart" },
       { date:"26 Aug", merchant:"New Bombay Petroleum", cat:"Transport", amount:3763.15, credit:false, card:"Amex Platinum Travel" },
       { date:"26 Aug", merchant:"Uber", cat:"Transport", amount:60, credit:false, card:"Axis Atlas" },
       { date:"26 Aug", merchant:"Uber", cat:"Transport", amount:429.94, credit:false, card:"Axis Atlas" },
       { date:"26 Aug", merchant:"Uber", cat:"Transport", amount:207.89, credit:false, card:"HSBC TravelOne" },
       { date:"27 Aug", merchant:"Blinkit", cat:"Grocery + QC", amount:781, credit:false, card:"HSBC TravelOne" },
-      { date:"27 Aug", merchant:"Chheda Ameesha Jiten (UPI)", cat:"Shopping", amount:31, credit:false, card:"Axis Neo Rupay" },
-      { date:"27 Aug", merchant:"Dhirendra Kumar Sufe (UPI)", cat:"Food & Dining", amount:45, credit:false, card:"Axis Neo Rupay" },
+      { date:"27 Aug", merchant:"Chheda Ameesha Jiten (UPI)", cat:"Shopping", amount:31, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"27 Aug", merchant:"Dhirendra Kumar Sufe (UPI)", cat:"Food & Dining", amount:45, credit:false, card:"Axis Neo/Flipkart" },
       { date:"27 Aug", merchant:"GST on fuel fee", cat:"Transport", amount:6.77, credit:false, card:"Amex Platinum Travel" },
       { date:"27 Aug", merchant:"Nellaiarya Catering", cat:"Food & Dining", amount:782, credit:false, card:"Axis Atlas" },
-      { date:"27 Aug", merchant:"Rajesh Fruits", cat:"Grocery + QC", amount:180, credit:false, card:"Axis Neo Rupay" },
+      { date:"27 Aug", merchant:"Rajesh Fruits", cat:"Grocery + QC", amount:180, credit:false, card:"Axis Neo/Flipkart" },
       { date:"27 Aug", merchant:"Uber", cat:"Transport", amount:471.6, credit:false, card:"Axis Atlas" },
       { date:"27 Aug", merchant:"Uber", cat:"Transport", amount:60, credit:false, card:"Axis Atlas" },
       { date:"27 Aug", merchant:"Uber", cat:"Transport", amount:485.59, credit:false, card:"HSBC TravelOne" },
@@ -1032,10 +1049,10 @@ const STATEMENTS = [
       { date:"27 Aug", merchant:"Uber", cat:"Transport", amount:296.37, credit:false, card:"HSBC TravelOne" },
       { date:"28 Aug", merchant:"Google Workspace (refund)", cat:"Subscriptions & Misc", amount:2, credit:true, card:"Axis Atlas" },
       { date:"28 Aug", merchant:"Google Workspace (refund)", cat:"Subscriptions & Misc", amount:2, credit:true, card:"HSBC TravelOne" },
-      { date:"28 Aug", merchant:"Keshav Rajwadi Chai", cat:"Food & Dining", amount:10, credit:false, card:"Axis Neo Rupay" },
-      { date:"28 Aug", merchant:"Keshav Rajwadi Chai", cat:"Food & Dining", amount:20, credit:false, card:"Axis Neo Rupay" },
-      { date:"28 Aug", merchant:"Shree Ganesh Tea House", cat:"Food & Dining", amount:100, credit:false, card:"Axis Neo Rupay" },
-      { date:"28 Aug", merchant:"Shree Ganesh Tea House", cat:"Food & Dining", amount:50, credit:false, card:"Axis Neo Rupay" },
+      { date:"28 Aug", merchant:"Keshav Rajwadi Chai", cat:"Food & Dining", amount:10, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"28 Aug", merchant:"Keshav Rajwadi Chai", cat:"Food & Dining", amount:20, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"28 Aug", merchant:"Shree Ganesh Tea House", cat:"Food & Dining", amount:100, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"28 Aug", merchant:"Shree Ganesh Tea House", cat:"Food & Dining", amount:50, credit:false, card:"Axis Neo/Flipkart" },
       { date:"28 Aug", merchant:"Uber", cat:"Transport", amount:355.78, credit:false, card:"Axis Atlas" },
       { date:"28 Aug", merchant:"Uber", cat:"Transport", amount:381.98, credit:false, card:"Axis Atlas" },
       { date:"28 Aug", merchant:"Uber", cat:"Transport", amount:275.22, credit:false, card:"HSBC TravelOne" },
@@ -1076,19 +1093,19 @@ const STATEMENTS = [
     txns: [
       { date:"1 Sep", merchant:"Travel Food Services", cat:"Food & Dining", amount:410.56, credit:false, card:"HSBC TravelOne" },
       { date:"2 Sep", merchant:"Blinkit", cat:"Grocery + QC", amount:555, credit:false, card:"Axis Atlas" },
-      { date:"2 Sep", merchant:"Dhirendra Kumar Sufe (UPI)", cat:"Food & Dining", amount:135, credit:false, card:"Axis Neo Rupay" },
+      { date:"2 Sep", merchant:"Dhirendra Kumar Sufe (UPI)", cat:"Food & Dining", amount:135, credit:false, card:"Axis Neo/Flipkart" },
       { date:"2 Sep", merchant:"Google Play", cat:"Subscriptions & Misc", amount:650, credit:false, card:"Axis Atlas" },
       { date:"2 Sep", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:16287.61, credit:false, card:"HSBC TravelOne", note:"LAX - Seattle - Work", reimbursable:true },
-      { date:"2 Sep", merchant:"Ramdev General Store", cat:"Grocery + QC", amount:30, credit:false, card:"Axis Neo Rupay" },
+      { date:"2 Sep", merchant:"Ramdev General Store", cat:"Grocery + QC", amount:30, credit:false, card:"Axis Neo/Flipkart" },
       { date:"2 Sep", merchant:"Uber", cat:"Transport", amount:387.8, credit:false, card:"HSBC TravelOne" },
       { date:"2 Sep", merchant:"Uber", cat:"Transport", amount:261.15, credit:false, card:"HSBC TravelOne" },
       { date:"2 Sep", merchant:"Uber", cat:"Transport", amount:319.52, credit:false, card:"HSBC TravelOne" },
       { date:"3 Sep", merchant:"Airtel Payments Bank (PayU)", cat:"Subscriptions & Misc", amount:842.82, credit:false, card:"Amex Platinum Travel" },
-      { date:"3 Sep", merchant:"Benneco", cat:"Food & Dining", amount:150, credit:false, card:"Axis Neo Rupay" },
+      { date:"3 Sep", merchant:"Benneco", cat:"Food & Dining", amount:150, credit:false, card:"Axis Neo/Flipkart" },
       { date:"3 Sep", merchant:"Google Workspace", cat:"Subscriptions & Misc", amount:113.06, credit:false, card:"Axis Atlas" },
       { date:"3 Sep", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:20331.34, credit:false, card:"HSBC TravelOne", note:"work travel - US", reimbursable:true },
       { date:"3 Sep", merchant:"MaestroEdge", cat:"Subscriptions & Misc", amount:19.5, credit:false, card:"HSBC TravelOne" },
-      { date:"3 Sep", merchant:"Superb Live Bakery", cat:"Food & Dining", amount:440, credit:false, card:"Axis Neo Rupay" },
+      { date:"3 Sep", merchant:"Superb Live Bakery", cat:"Food & Dining", amount:440, credit:false, card:"Axis Neo/Flipkart" },
       { date:"3 Sep", merchant:"Uber", cat:"Transport", amount:238.88, credit:false, card:"HSBC TravelOne" },
       { date:"3 Sep", merchant:"Uber", cat:"Transport", amount:269.75, credit:false, card:"Axis Atlas" },
       { date:"3 Sep", merchant:"Zepto", cat:"Grocery + QC", amount:640, credit:false, card:"HSBC TravelOne" },
@@ -1102,7 +1119,7 @@ const STATEMENTS = [
       { date:"5 Sep", merchant:"Hostinger", cat:"Subscriptions & Misc", amount:1178.82, credit:false, card:"HSBC TravelOne" },
       { date:"5 Sep", merchant:"IRCTC", cat:"Travel", amount:5059, credit:false, card:"HSBC TravelOne" },
       { date:"5 Sep", merchant:"IRCTC", cat:"Travel", amount:2020, credit:false, card:"HSBC TravelOne" },
-      { date:"5 Sep", merchant:"Rapido", cat:"Transport", amount:39, credit:false, card:"Axis Neo Rupay" },
+      { date:"5 Sep", merchant:"Rapido", cat:"Transport", amount:39, credit:false, card:"Axis Neo/Flipkart" },
       { date:"5 Sep", merchant:"Swiggy", cat:"Food & Dining", amount:1432, credit:false, card:"Axis Atlas" },
       { date:"5 Sep", merchant:"Swiggy", cat:"Food & Dining", amount:913, credit:false, card:"Axis Atlas" },
       { date:"6 Sep", merchant:"F1.com (USD 39.99)", cat:"Subscriptions & Misc", amount:3780.25, credit:false, card:"HSBC TravelOne" },
@@ -1111,23 +1128,23 @@ const STATEMENTS = [
       { date:"6 Sep", merchant:"McDonalds", cat:"Food & Dining", amount:528.16, credit:false, card:"Axis Atlas" },
       { date:"6 Sep", merchant:"Namastey Salon", cat:"Shopping", amount:5100, credit:false, card:"Axis Atlas" },
       { date:"6 Sep", merchant:"Swiggy", cat:"Food & Dining", amount:371, credit:false, card:"HSBC TravelOne" },
-      { date:"6 Sep", merchant:"VFS Global (visa fee)", cat:"Travel", amount:18130, credit:false, card:"Axis Neo Rupay", note:"Meenakshi Visa" },
+      { date:"6 Sep", merchant:"VFS Global (visa fee)", cat:"Travel", amount:18130, credit:false, card:"Axis Neo/Flipkart", note:"Meenakshi Visa" },
       { date:"7 Sep", merchant:"Amazon Seller Services", cat:"Grocery + QC", amount:590, credit:false, card:"HSBC TravelOne" },
       { date:"7 Sep", merchant:"Blinkit", cat:"Grocery + QC", amount:894, credit:false, card:"Axis Atlas" },
-      { date:"7 Sep", merchant:"Parking (UPI)", cat:"Transport", amount:50, credit:false, card:"Axis Neo Rupay" },
-      { date:"7 Sep", merchant:"Ramdev General Store", cat:"Grocery + QC", amount:20, credit:false, card:"Axis Neo Rupay" },
+      { date:"7 Sep", merchant:"Parking (UPI)", cat:"Transport", amount:50, credit:false, card:"Axis Neo/Flipkart" },
+      { date:"7 Sep", merchant:"Ramdev General Store", cat:"Grocery + QC", amount:20, credit:false, card:"Axis Neo/Flipkart" },
       { date:"7 Sep", merchant:"Uber", cat:"Transport", amount:240.13, credit:false, card:"HSBC TravelOne" },
       { date:"7 Sep", merchant:"Uber", cat:"Transport", amount:261.52, credit:false, card:"HSBC TravelOne" },
       { date:"7 Sep", merchant:"Uber", cat:"Transport", amount:484.67, credit:false, card:"Axis Atlas" },
       { date:"7 Sep", merchant:"Zepto", cat:"Grocery + QC", amount:200, credit:false, card:"HSBC TravelOne" },
       { date:"8 Sep", merchant:"ABCoffee", cat:"Food & Dining", amount:64.05, credit:false, card:"Axis Atlas" },
-      { date:"8 Sep", merchant:"Benneco", cat:"Food & Dining", amount:210, credit:false, card:"Axis Neo Rupay" },
+      { date:"8 Sep", merchant:"Benneco", cat:"Food & Dining", amount:210, credit:false, card:"Axis Neo/Flipkart" },
       { date:"8 Sep", merchant:"Swiggy", cat:"Food & Dining", amount:1304, credit:false, card:"HSBC TravelOne" },
       { date:"8 Sep", merchant:"Uber", cat:"Transport", amount:262.81, credit:false, card:"HSBC TravelOne" },
       { date:"8 Sep", merchant:"Uber", cat:"Transport", amount:232.02, credit:false, card:"HSBC TravelOne" },
       { date:"8 Sep", merchant:"Uber", cat:"Transport", amount:272.79, credit:false, card:"Axis Atlas" },
       { date:"9 Sep", merchant:"ABCoffee", cat:"Food & Dining", amount:42, credit:false, card:"Axis Atlas" },
-      { date:"9 Sep", merchant:"Bharat Kumar Teli (UPI)", cat:"Food & Dining", amount:40, credit:false, card:"Axis Neo Rupay" },
+      { date:"9 Sep", merchant:"Bharat Kumar Teli (UPI)", cat:"Food & Dining", amount:40, credit:false, card:"Axis Neo/Flipkart" },
       { date:"9 Sep", merchant:"HSBC TravelWithPoints (SGP flight)", cat:"Travel", amount:33306.56, credit:false, card:"HSBC TravelOne", note:"KUL-BOM · Meenakshi/Nitin · Malaysia to India flight - personal" },
       { date:"9 Sep", merchant:"Rapido (Roppen Transportation)", cat:"Transport", amount:300, credit:false, card:"Axis Atlas" },
       { date:"9 Sep", merchant:"Uber", cat:"Transport", amount:233.36, credit:false, card:"HSBC TravelOne" },
@@ -1141,10 +1158,10 @@ const STATEMENTS = [
       { date:"11 Sep", merchant:"ABCoffee", cat:"Food & Dining", amount:64.05, credit:false, card:"Axis Atlas" },
       { date:"11 Sep", merchant:"ABCoffee", cat:"Food & Dining", amount:323.4, credit:false, card:"Axis Atlas" },
       { date:"11 Sep", merchant:"Custcap Solutions (Thane)", cat:"Subscriptions & Misc", amount:15265.5, credit:false, card:"Amex Platinum Travel", note:"Insurance payment" },
-      { date:"11 Sep", merchant:"Lahu Bandu Shinde (UPI)", cat:"Transport", amount:65, credit:false, card:"Axis Neo Rupay" },
+      { date:"11 Sep", merchant:"Lahu Bandu Shinde (UPI)", cat:"Transport", amount:65, credit:false, card:"Axis Neo/Flipkart" },
       { date:"11 Sep", merchant:"Neelkanth Hospitality", cat:"Travel", amount:19399, credit:false, card:"HSBC TravelOne", note:"Team dinner - pending reimbursement", reimbursable:true },
       { date:"11 Sep", merchant:"Snabbit", cat:"Home Services", amount:49.5, credit:false, card:"HSBC TravelOne" },
-      { date:"11 Sep", merchant:"Snabbit", cat:"Home Services", amount:49.5, credit:false, card:"Axis Neo Rupay" },
+      { date:"11 Sep", merchant:"Snabbit", cat:"Home Services", amount:49.5, credit:false, card:"Axis Neo/Flipkart" },
       { date:"11 Sep", merchant:"Snabbit (refund)", cat:"Home Services", amount:49.5, credit:true, card:"HSBC TravelOne" },
       { date:"11 Sep", merchant:"Swiggy", cat:"Food & Dining", amount:517, credit:false, card:"HSBC TravelOne" },
       { date:"11 Sep", merchant:"Uber", cat:"Transport", amount:262.58, credit:false, card:"HSBC TravelOne" },
@@ -1153,7 +1170,7 @@ const STATEMENTS = [
       { date:"11 Sep", merchant:"YouTube", cat:"Subscriptions & Misc", amount:479, credit:false, card:"Axis Atlas" },
       { date:"12 Sep", merchant:"AtlasMarco (unknown Bengaluru service)", cat:"Subscriptions & Misc", amount:2268, credit:false, card:"HSBC TravelOne" },
       { date:"12 Sep", merchant:"Blinkit", cat:"Grocery + QC", amount:1215, credit:false, card:"Axis Atlas" },
-      { date:"12 Sep", merchant:"Kalpana Nandkishor Purav (UPI)", cat:"Food & Dining", amount:75, credit:false, card:"Axis Neo Rupay" },
+      { date:"12 Sep", merchant:"Kalpana Nandkishor Purav (UPI)", cat:"Food & Dining", amount:75, credit:false, card:"Axis Neo/Flipkart" },
       { date:"12 Sep", merchant:"Le Salon Cafe", cat:"Food & Dining", amount:1472, credit:false, card:"Axis Atlas" },
       { date:"12 Sep", merchant:"Maximize Pay (cleaning)", cat:"Home Services", amount:1000, credit:false, card:"HSBC TravelOne" },
       { date:"12 Sep", merchant:"Natures Basket", cat:"Grocery + QC", amount:7799.6, credit:false, card:"Axis Atlas" },
@@ -1185,7 +1202,7 @@ const STATEMENTS = [
       { date:"15 Sep", merchant:"Le Salon Cafe", cat:"Food & Dining", amount:2982, credit:false, card:"Axis Atlas" },
       { date:"15 Sep", merchant:"Monarch Liberty (restaurant)", cat:"Food & Dining", amount:5157, credit:false, card:"Axis Atlas" },
       { date:"15 Sep", merchant:"Mumbai Travel Retail", cat:"Travel", amount:7065, credit:false, card:"Axis Atlas" },
-      { date:"15 Sep", merchant:"Rapido", cat:"Transport", amount:50, credit:false, card:"Axis Neo Rupay" },
+      { date:"15 Sep", merchant:"Rapido", cat:"Transport", amount:50, credit:false, card:"Axis Neo/Flipkart" },
       { date:"15 Sep", merchant:"Uber", cat:"Transport", amount:241.36, credit:false, card:"HSBC TravelOne" },
       { date:"15 Sep", merchant:"Uber", cat:"Transport", amount:475.99, credit:false, card:"HSBC TravelOne" },
       { date:"15 Sep", merchant:"Uber", cat:"Transport", amount:214.32, credit:false, card:"HSBC TravelOne" },
@@ -1417,7 +1434,7 @@ const STATEMENTS = [
       { date:"7 Oct", merchant:"HSBCIN TWP FLIGHT", cat:"Travel", amount:145596.02, credit:false, card:"HSBC TravelOne", note:"AMS-BOM · Naresh/Sunita", source:"statement", reimbursable:true },
       { date:"7 Oct", merchant:"HSBCIN TWP HOTEL", cat:"Travel", amount:42422.97, credit:false, card:"HSBC TravelOne", note:"Mercure Amsterdam City · Naresh/Sunita", source:"statement", reimbursable:true },
       { date:"7 Oct", merchant:"SWIGGY FOOD", cat:"Food & Dining", amount:1270.0, credit:false, card:"HSBC TravelOne", source:"statement" },
-      { date:"8 Oct", merchant:"Beneeco", cat:"Food & Dining", amount:390, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"8 Oct", merchant:"Beneeco", cat:"Food & Dining", amount:390, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"8 Oct", merchant:"Blinkit", cat:"Grocery + QC", amount:729, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"8 Oct", merchant:"NL0125 - H&M AMSTERDAM", cat:"Shopping", amount:4397.48, credit:false, card:"HSBC TravelOne", source:"statement" },
       { date:"8 Oct", merchant:"RSP*Atlasmarco (unknown Bangalore service)", cat:"Subscriptions & Misc", amount:2033, credit:false, card:"Axis Atlas", source:"email" },
@@ -1428,23 +1445,22 @@ const STATEMENTS = [
       { date:"8 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:504, credit:false, card:"Axis Atlas", source:"email" },
       { date:"9 Oct", merchant:"Amazon Pay", cat:"Shopping", amount:1714, credit:false, card:"Axis Atlas", source:"email" },
       { date:"9 Oct", merchant:"Amazon Pay", cat:"Shopping", amount:1971, credit:false, card:"Axis Atlas", source:"email" },
-      { date:"9 Oct", merchant:"Apple Chemist (pharmacy)", cat:"Health", amount:70, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"9 Oct", merchant:"Apple Chemist (pharmacy)", cat:"Health", amount:70, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"9 Oct", merchant:"MIT University (education/tuition) [truncated - verify]", cat:"Travel", amount:302967.01, credit:false, card:"Axis Atlas", source:"email", note:"Sam's fees", reimbursable:true },
       { date:"9 Oct", merchant:"Swiggy", cat:"Food & Dining", amount:477, credit:false, card:"Axis Atlas", source:"email" },
       { date:"9 Oct", merchant:"Swiggy", cat:"Food & Dining", amount:2987, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"9 Oct", merchant:"Uber", cat:"Transport", amount:342.19, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"9 Oct", merchant:"Uber", cat:"Transport", amount:348.24, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"9 Oct", merchant:"Urban Company", cat:"Home Services", amount:533, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"10 Oct", merchant:"Adani Airport (fee)", cat:"Travel", amount:160, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"9 Oct", merchant:"Urban Company", cat:"Home Services", amount:533, credit:false, card:"Axis Neo/Flipkart", source:"email" },
+      { date:"10 Oct", merchant:"Adani Airport (fee)", cat:"Travel", amount:160, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"10 Oct", merchant:"Blinkit", cat:"Grocery + QC", amount:470, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"10 Oct", merchant:"Jai Bherava [truncated - verify]", cat:"Travel", amount:60, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"10 Oct", merchant:"Maa Food Spot", cat:"Food & Dining", amount:100, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"10 Oct", merchant:"On The Jungle [truncated - verify]", cat:"Travel", amount:9440, credit:false, card:"Axis Neo Rupay", source:"email", note:"Meenakshi Bday" },
+      { date:"10 Oct", merchant:"Jai Bherava [truncated - verify]", cat:"Travel", amount:60, credit:false, card:"Axis Neo/Flipkart", source:"email" },
+      { date:"10 Oct", merchant:"On The Jungle [truncated - verify]", cat:"Travel", amount:9440, credit:false, card:"Axis Neo/Flipkart", source:"email", note:"Meenakshi Bday" },
       { date:"10 Oct", merchant:"RAZ*KIERAYA FURNISHING", cat:"Subscriptions & Misc", amount:7069.38, credit:false, card:"HSBC TravelOne", source:"statement" },
       { date:"10 Oct", merchant:"Sanjiv Services [truncated - verify]", cat:"Travel", amount:2200, credit:false, card:"Axis Atlas", source:"email" },
-      { date:"10 Oct", merchant:"Shiv Aarti [truncated - verify]", cat:"Travel", amount:60, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"10 Oct", merchant:"Shiv Aarti [truncated - verify]", cat:"Travel", amount:60, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"10 Oct", merchant:"Uber", cat:"Transport", amount:589.94, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"10 Oct", merchant:"Uber", cat:"Transport", amount:545.69, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"10 Oct", merchant:"Uber", cat:"Transport", amount:545.69, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"10 Oct", merchant:"ZOMATO", cat:"Food & Dining", amount:1386.29, credit:false, card:"HSBC TravelOne", source:"statement" },
       { date:"10 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:1301, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"10 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:475, credit:false, card:"Axis Atlas", source:"email" },
@@ -1453,9 +1469,8 @@ const STATEMENTS = [
       { date:"11 Oct", merchant:"Natures Basket", cat:"Grocery + QC", amount:4870, credit:false, card:"Axis Atlas", source:"email" },
       { date:"11 Oct", merchant:"Swiggy", cat:"Food & Dining", amount:1760, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"11 Oct", merchant:"YouTube/Google", cat:"Subscriptions & Misc", amount:479, credit:false, card:"Axis Atlas", source:"email" },
-      { date:"12 Oct", merchant:"Rapido", cat:"Transport", amount:100, credit:false, card:"Axis Neo Rupay", source:"email" },
       { date:"12 Oct", merchant:"Service Easy [truncated - verify]", cat:"Travel", amount:1529, credit:false, card:"Axis Atlas", source:"email" },
-      { date:"12 Oct", merchant:"Sushilkumar [truncated - verify]", cat:"Travel", amount:232, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"12 Oct", merchant:"Sushilkumar [truncated - verify]", cat:"Travel", amount:232, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"12 Oct", merchant:"Swarovski", cat:"Shopping", amount:10290, credit:false, card:"Axis Atlas", source:"email" },
       { date:"12 Oct", merchant:"Swiggy", cat:"Food & Dining", amount:1166, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"12 Oct", merchant:"Uber", cat:"Transport", amount:564.58, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
@@ -1466,7 +1481,7 @@ const STATEMENTS = [
       { date:"13 Oct", merchant:"Uber", cat:"Transport", amount:327.07, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"13 Oct", merchant:"Uber", cat:"Transport", amount:435.34, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"13 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:451, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"14 Oct", merchant:"Dhirendra K [truncated - verify]", cat:"Food & Dining", amount:140, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"14 Oct", merchant:"Dhirendra K [truncated - verify]", cat:"Food & Dining", amount:140, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"14 Oct", merchant:"Uber", cat:"Transport", amount:334.25, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"14 Oct", merchant:"Panoramaa F [truncated - verify]", cat:"Food & Dining", amount:140, credit:false, card:"Axis Atlas", source:"email" },
       { date:"15 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:1303, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
@@ -1474,18 +1489,14 @@ const STATEMENTS = [
       { date:"15 Oct", merchant:"Zepto", cat:"Grocery + QC", amount:393, credit:false, card:"Axis Atlas", source:"email" },
       { date:"15 Oct", merchant:"Uber", cat:"Transport", amount:593.37, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"15 Oct", merchant:"Amazon Pay", cat:"Shopping", amount:704, credit:false, card:"Axis Atlas", source:"email" },
-      { date:"15 Oct", merchant:"Superb Live [truncated - verify]", cat:"Subscriptions & Misc", amount:490, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"15 Oct", merchant:"Superb Live [truncated - verify]", cat:"Subscriptions & Misc", amount:490, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"15 Oct", merchant:"Uber", cat:"Transport", amount:353.54, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"15 Oct", merchant:"Uber", cat:"Transport", amount:241.75, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"16 Oct", merchant:"Swiggy", cat:"Food & Dining", amount:231, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"16 Oct", merchant:"Prabhu Pal [truncated - verify]", cat:"Food & Dining", amount:4750, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"16 Oct", merchant:"Prabhu Pal [truncated - verify]", cat:"Food & Dining", amount:4750, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"16 Oct", merchant:"Uber", cat:"Transport", amount:518.42, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"16 Oct", merchant:"Daalchini", cat:"Food & Dining", amount:72, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"16 Oct", merchant:"Daalchini", cat:"Food & Dining", amount:65, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"16 Oct", merchant:"Daalchini", cat:"Food & Dining", amount:30, credit:false, card:"Axis Neo Rupay", source:"email" },
       { date:"16 Oct", merchant:"Zomato", cat:"Food & Dining", amount:1044.58, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
-      { date:"16 Oct", merchant:"Daalchini", cat:"Food & Dining", amount:45, credit:false, card:"Axis Neo Rupay", source:"email" },
-      { date:"17 Oct", merchant:"Prabhu Yadav [truncated - verify]", cat:"Food & Dining", amount:80, credit:false, card:"Axis Neo Rupay", source:"email" },
+      { date:"17 Oct", merchant:"Prabhu Yadav [truncated - verify]", cat:"Food & Dining", amount:80, credit:false, card:"Axis Neo/Flipkart", source:"email" },
       { date:"17 Oct", merchant:"Adi Irani S [truncated - verify]", cat:"Food & Dining", amount:2520, credit:false, card:"Axis Atlas", source:"email" },
       { date:"17 Oct", merchant:"Uber", cat:"Transport", amount:367.23, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
       { date:"29 Oct", merchant:"UBER INDIA", cat:"Transport", amount:335.31, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
@@ -2859,6 +2870,146 @@ function renderTxns(id) {
 }
 
 // ═══════════════════════════════════════════════
+//  PEOPLE VIEW — overall per-person split
+// ═══════════════════════════════════════════════
+// Card label is the only person signal in the data, so ownership is a fixed
+// map confirmed by Nitin. A card NOT listed here falls back to 'Nitin' via
+// PERSON_DEFAULT rather than silently creating an "Unknown" bucket that
+// quietly drops spend out of the split - but it is also reported in the UI so
+// a genuinely new person's card gets noticed instead of being absorbed.
+const PERSON_BY_CARD = {
+  'HSBC TravelOne':         'Nitin',
+  'Axis Atlas':             'Nitin',
+  'Axis Neo/Flipkart':      'Nitin',
+  'HDFC Savings':           'Nitin',
+  'Amex Platinum Travel':   'Nitin',
+  'Scapia':                 'Nitin',
+  'Axis Bank FASTag':       'Nitin',
+  'Axis Atlas (Meenakshi)': 'Meenakshi',
+  'Sunita Yadav (Add-on)':  'Sunita (Mom)',
+};
+const PERSON_DEFAULT = 'Nitin';
+const PERSON_COLORS = { 'Nitin':'#5b61a8', 'Meenakshi':'#2ec4b6', 'Sunita (Mom)':'#e8a33d' };
+function personColor(p) { return PERSON_COLORS[p] || '#8b8fa8'; }
+function personForCard(card) { return PERSON_BY_CARD[card] || PERSON_DEFAULT; }
+
+// Per-person totals for ONE statement. Mirrors getStats() exactly: drops
+// excluded rows, drops reimbursable rows, and nets credits against debits —
+// so the person totals always sum to that month's Net Spend rather than
+// disagreeing with the headline number.
+function getPersonTotals(stmt) {
+  const byPerson = {};
+  const unmapped = new Set();
+  stmt.txns.forEach(t => {
+    if (effExcl(t, stmt.id)) return;
+    if (effReimb(t, stmt.id)) return;
+    const card = t.card || '';
+    if (card && !(card in PERSON_BY_CARD)) unmapped.add(card);
+    const p = personForCard(card);
+    if (!byPerson[p]) byPerson[p] = { person:p, net:0, debit:0, credit:0, count:0, cards:{} };
+    const e = byPerson[p];
+    e.count++;
+    if (t.credit) { e.credit += t.amount; e.net -= t.amount; }
+    else          { e.debit  += t.amount; e.net += t.amount; }
+    e.cards[card || '(no card)'] = (e.cards[card || '(no card)'] || 0) + (t.credit ? -t.amount : t.amount);
+  });
+  const rows = Object.values(byPerson).sort((a,b) => b.net - a.net);
+  const total = rows.reduce((s,r) => s + r.net, 0);
+  return { rows, total, unmapped:[...unmapped] };
+}
+
+// Same thing across every month.
+function getPersonTotalsAllTime() {
+  const byPerson = {};
+  const unmapped = new Set();
+  let total = 0;
+  STATEMENTS.forEach(stmt => {
+    const { rows, unmapped:u } = getPersonTotals(stmt);
+    u.forEach(c => unmapped.add(c));
+    rows.forEach(r => {
+      if (!byPerson[r.person]) byPerson[r.person] = { person:r.person, net:0, debit:0, credit:0, count:0, cards:{}, months:{} };
+      const e = byPerson[r.person];
+      e.net += r.net; e.debit += r.debit; e.credit += r.credit; e.count += r.count;
+      e.months[stmt.id] = r.net;
+      Object.entries(r.cards).forEach(([c,v]) => { e.cards[c] = (e.cards[c]||0) + v; });
+      total += r.net;
+    });
+  });
+  return { rows: Object.values(byPerson).sort((a,b)=>b.net-a.net), total, unmapped:[...unmapped] };
+}
+
+function renderPeopleView() {
+  const container = document.getElementById('view-people');
+  if (!container) return;
+  const all = getPersonTotalsAllTime();
+
+  if (!all.rows.length) {
+    container.innerHTML = '<div class="card"><div class="placeholder-msg">No transactions yet.</div></div>';
+    return;
+  }
+
+  const pct = r => all.total > 0 ? (r.net / all.total) * 100 : 0;
+
+  const cardsHtml = all.rows.map(r => `
+    <div class="person-card">
+      <div class="person-head">
+        <span class="person-dot" style="background:${personColor(r.person)}"></span>
+        <span class="person-name">${r.person}</span>
+      </div>
+      <div class="person-amt">${fmtL(r.net)}</div>
+      <div class="person-meta">${pct(r).toFixed(1)}% of total \u00b7 ${r.count} txn${r.count!==1?'s':''}</div>
+      <div class="person-share-bar">
+        <div class="person-share-fill" style="width:${Math.max(pct(r),0).toFixed(1)}%;background:${personColor(r.person)}"></div>
+      </div>
+      <div class="person-cards-list">
+        ${Object.entries(r.cards).sort((a,b)=>b[1]-a[1])
+          .map(([c,v]) => `${c} \u2014 ${fmt(v)}`).join('<br>')}
+      </div>
+    </div>`).join('');
+
+  const stackHtml = all.rows.filter(r => pct(r) > 0).map(r =>
+    `<div class="stack-seg" style="width:${pct(r).toFixed(2)}%;background:${personColor(r.person)}"
+      title="${r.person}: ${fmt(r.net)}">${pct(r) >= 7 ? pct(r).toFixed(0)+'%' : ''}</div>`).join('');
+
+  // Per-month table: one row per month, one column per person.
+  const people = all.rows.map(r => r.person);
+  const monthRows = [...STATEMENTS].reverse().map(stmt => {
+    const { rows, total } = getPersonTotals(stmt);
+    const byName = {}; rows.forEach(r => byName[r.person] = r.net);
+    return `<tr>
+      <td style="white-space:nowrap">${stmt.label}</td>
+      ${people.map(p => `<td style="text-align:right" class="${byName[p] ? 'amt-debit':''}">${byName[p] ? fmt(byName[p]) : '\u2014'}</td>`).join('')}
+      <td style="text-align:right;font-weight:600">${fmt(total)}</td>
+    </tr>`;
+  }).join('');
+
+  const warn = all.unmapped.length ? `
+    <div class="alert-banner" style="margin-bottom:16px">\u26a0 Unrecognised card${all.unmapped.length>1?'s':''}
+      counted under ${PERSON_DEFAULT}: ${all.unmapped.join(', ')} \u2014 add to PERSON_BY_CARD to split correctly.</div>` : '';
+
+  container.innerHTML = `
+    ${warn}
+    <div class="card" style="margin-bottom:20px">
+      <h2>Who Spent What \u00b7 All Time</h2>
+      <div class="card-sub">Net spend per person across ${STATEMENTS.length} month${STATEMENTS.length!==1?'s':''} \u00b7 total ${fmtL(all.total)}</div>
+      <div class="stack-bar">${stackHtml}</div>
+      <div class="stack-legend">
+        ${all.rows.map(r => `<span class="k"><i style="background:${personColor(r.person)}"></i>${r.person} \u2014 ${fmtL(r.net)} (${pct(r).toFixed(1)}%)</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="person-grid">${cardsHtml}</div>
+
+    <div class="card">
+      <h2>Month by Month</h2>
+      <div class="card-sub">Net spend per person, per month</div>
+      <table class="txn"><thead><tr>
+        <th>Month</th>${people.map(p=>`<th style="text-align:right">${p}</th>`).join('')}<th style="text-align:right">Total</th>
+      </tr></thead><tbody>${monthRows}</tbody></table>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
 //  TRENDS VIEW
 // ═══════════════════════════════════════════════
 function buildTrendsView() {
@@ -3121,8 +3272,9 @@ function showView(id) {
   document.getElementById('tab-'+id)?.classList.add('active');
   if (id === 'range') requestAnimationFrame(applyRange);
   if (id === 'reimb') renderReimbView();
+  if (id === 'people') renderPeopleView();
 
-  if (id === 'trends' || id === 'range' || id === 'reimb') {
+  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people') {
     document.getElementById('headerMeta').innerHTML = `<div>${STATEMENTS.length} month${STATEMENTS.length>1?'s':''} loaded</div>`;
   } else {
     const stmt = STATEMENTS.find(s=>s.id===id);
@@ -3147,6 +3299,13 @@ function buildTabs() {
   rangeTab.textContent = 'Date Range';
   rangeTab.onclick = () => showView('range');
   bar.appendChild(rangeTab);
+
+  const peopleTab = document.createElement('div');
+  peopleTab.className = 'tab trends' + (activeView==='people'?' active':'');
+  peopleTab.id = 'tab-people';
+  peopleTab.textContent = '\u{1F465} People';
+  peopleTab.onclick = () => showView('people');
+  bar.appendChild(peopleTab);
 
   const reimbTab = document.createElement('div');
   reimbTab.className = 'tab reimb' + (activeView==='reimb'?' active':'');

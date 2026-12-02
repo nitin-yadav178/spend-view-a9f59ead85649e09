@@ -2058,8 +2058,23 @@ function loadNotes() { try { notesData = JSON.parse(localStorage.getItem('notes_
 function saveNotes() { localStorage.setItem('notes_v1', JSON.stringify(notesData)); }
 function noteKey(t, stmtId) { return `${stmtId}::${t.date}::${t.merchant}::${t.amount}::${t.card||'__no_card__'}`; }
 function setNote(stmtId, key, val) {
-  if (val && val.trim()) notesData[key] = val.trim();
-  else delete notesData[key];
+  const clean = (val || '').trim();
+  if (clean) {
+    notesData[key] = clean;
+  } else {
+    // CLEARING A NOTE. effNote() falls back to the txn's baked-in `t.note`
+    // from the HTML whenever the cloud store has no entry for that key, so
+    // `delete` is NOT enough for a row that shipped with a note (e.g. every
+    // "[AUTO-synced, category needs review]" row): the delete succeeds, the
+    // sync succeeds, and the old text reappears on the next render, looking
+    // exactly like "clearing a note doesn't save".
+    // Store an explicit empty-string TOMBSTONE instead so the lookup finds a
+    // defined value and returns ''. Only use `delete` when there is nothing
+    // to fall back to, to avoid filling the store with useless entries.
+    const t = _txnRegistry[key];
+    if (t && (t.note || '').trim()) notesData[key] = '';
+    else delete notesData[key];
+  }
   saveNotes();
   pushCloudState();
 }

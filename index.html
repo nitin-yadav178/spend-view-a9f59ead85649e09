@@ -340,6 +340,7 @@ tr.reimb-full-row td { opacity:0.55; }
   <div class="view" id="view-range"></div>
   <div class="view" id="view-reimb"></div>
   <div class="view" id="view-people"></div>
+  <div class="view" id="view-points"></div>
   <!-- month views injected by JS -->
 </div>
 
@@ -3260,6 +3261,71 @@ function renderRangeTxns() {
 }
 
 // ═══════════════════════════════════════════════
+//  POINTS TAB — data written by Projects/Loyalty Tracker/sync_dashboard.py
+// ═══════════════════════════════════════════════
+// POINTS-DATA-START
+const POINTS = [
+ {
+  "program": "Qatar Privilege Club (Avios)",
+  "balance": 500,
+  "expiry": "2028-09-14",
+  "tier": "Burgundy",
+  "as_of": "2026-11-25",
+  "source": "email",
+  "note": ""
+ },
+ {
+  "program": "EazyDiner (EazyPoints)",
+  "balance": 2750,
+  "expiry": null,
+  "tier": null,
+  "as_of": "2026-11-13",
+  "source": "email",
+  "note": "no expiry in email"
+ },
+ {
+  "program": "Cathay (Asia Miles)",
+  "balance": 0,
+  "expiry": null,
+  "tier": null,
+  "as_of": "2026-11-25",
+  "source": "email",
+  "note": "status resets 31 Dec 2026; miles extend 18mo on earn/redeem"
+ },
+ {
+  "program": "ALL Accor",
+  "balance": 710,
+  "expiry": "2027-02-27",
+  "tier": null,
+  "as_of": "2026-11-27",
+  "source": "email",
+  "note": "expiry approx (email date + N months); Explorer renews 2027-01-03"
+ }
+];
+// POINTS-DATA-END
+function renderPointsView() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = r => r.expiry ? Math.round((new Date(r.expiry) - today) / 864e5) : null;
+  const rows = [...POINTS].sort((a,b) => (a.expiry||'9999').localeCompare(b.expiry||'9999'));
+  const soon = rows.filter(r => days(r) !== null && days(r) >= 0 && days(r) <= 90);
+  const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const body = rows.map(r => {
+    const d = days(r), warn = d !== null && d <= 90;
+    return `<tr><td>${e(r.program)}</td><td>${r.balance == null ? '?' : r.balance.toLocaleString('en-IN')}</td><td>${e(r.expiry || '?')}</td>
+      <td style="${warn ? 'color:var(--danger);font-weight:600' : ''}">${d === null ? '?' : d < 0 ? 'EXPIRED' : d + ' d'}</td>
+      <td>${e(r.tier || '')}</td><td>${e(r.as_of)}</td><td>${e(r.source)}</td><td style="color:var(--muted)">${e(r.note)}</td></tr>`;
+  }).join('');
+  document.getElementById('view-points').innerHTML = `
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr)">
+      <div class="kpi blue"><div class="label">Programs tracked</div><div class="value">${rows.length}</div></div>
+      <div class="kpi red"><div class="label">Expiring in 90 days</div><div class="value">${soon.length}</div><div class="sub">${soon.map(r => e(r.program)).join(', ') || 'none'}</div></div>
+    </div>
+    <div class="card"><h2>Loyalty Points &amp; Miles</h2>
+      <table class="txn"><thead><tr><th>Program</th><th>Balance</th><th>Expiry</th><th>Left</th><th>Tier</th><th>As of</th><th>Source</th><th>Note</th></tr></thead>
+      <tbody>${body || '<tr><td colspan="8">No data. Run sync_dashboard.py</td></tr>'}</tbody></table></div>`;
+}
+
+// ═══════════════════════════════════════════════
 //  TABS
 // ═══════════════════════════════════════════════
 let activeView = 'trends';
@@ -3273,8 +3339,9 @@ function showView(id) {
   if (id === 'range') requestAnimationFrame(applyRange);
   if (id === 'reimb') renderReimbView();
   if (id === 'people') renderPeopleView();
+  if (id === 'points') renderPointsView();
 
-  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people') {
+  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people' || id === 'points') {
     document.getElementById('headerMeta').innerHTML = `<div>${STATEMENTS.length} month${STATEMENTS.length>1?'s':''} loaded</div>`;
   } else {
     const stmt = STATEMENTS.find(s=>s.id===id);
@@ -3306,6 +3373,13 @@ function buildTabs() {
   peopleTab.textContent = '\u{1F465} People';
   peopleTab.onclick = () => showView('people');
   bar.appendChild(peopleTab);
+
+  const pointsTab = document.createElement('div');
+  pointsTab.className = 'tab trends' + (activeView==='points'?' active':'');
+  pointsTab.id = 'tab-points';
+  pointsTab.textContent = '\\u2B50 Points';
+  pointsTab.onclick = () => showView('points');
+  bar.appendChild(pointsTab);
 
   const reimbTab = document.createElement('div');
   reimbTab.className = 'tab reimb' + (activeView==='reimb'?' active':'');

@@ -333,6 +333,12 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
   .person-grid { grid-template-columns:1fr; }
   .chart-tall { height:260px; } .bar-wrap { height:240px; }
   .header > div:last-child { text-align:left !important; }
+  .header { padding-bottom:14px; gap:6px; }
+  .tab-bar, .card-filter-bar { scrollbar-width:none; }
+  .tab-bar::-webkit-scrollbar, .card-filter-bar::-webkit-scrollbar { display:none; }
+  .kpi-row, .range-kpi-row { grid-template-columns:1fr 1fr !important; gap:10px; margin-bottom:18px; }
+  .kpi { padding:14px; } .kpi .label { font-size:10px; } .kpi .sub { font-size:11px; }
+  .kpi-spark { display:none; }
   #manualSaveBtn { padding:9px 14px !important; }
   .reimb-table-wrap .kpi-row, #view-reimb .kpi-row, #view-points .kpi-row { grid-template-columns:1fr 1fr !important; }
   /* reimbursements: table rows become cards (labels via ::before since cells have none) */

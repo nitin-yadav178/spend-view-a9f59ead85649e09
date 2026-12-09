@@ -1894,6 +1894,12 @@ const STATEMENTS = [
           { date:"8 Dec", merchant:"Farooq Azam", cat:"Shopping", amount:200.0, credit:false, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
           { date:"7 Dec", merchant:"Apple Chemist And Druggist", cat:"Subscriptions & Misc", amount:120.0, credit:false, card:"HDFC Savings", source:"email" },
           { date:"7 Dec", merchant:"Gulam Sabir", cat:"Shopping", amount:100.0, credit:false, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"9 Dec", merchant:"Daalchini", cat:"Food & Dining", amount:130.0, credit:false, card:"Axis Neo/Flipkart", source:"email" },
+          { date:"9 Dec", merchant:"HSBCIN TWP HOTEL", cat:"Shopping", amount:25238.06, credit:false, card:"HSBC TravelOne", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"9 Dec", merchant:"UBER INDIA", cat:"Transport", amount:387.83, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"9 Dec", merchant:"ZEPTO MARKETPLACE PRIV", cat:"Grocery + QC", amount:634.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"9 Dec", merchant:"Apple Media Services", cat:"Subscriptions & Misc", amount:365.0, credit:false, card:"HDFC Savings", source:"email" },
+          { date:"9 Dec", merchant:"Google India Digital Services Pvt Ltd", cat:"Shopping", amount:2.0, credit:true, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
     ]
   }
 ];
@@ -2047,7 +2053,7 @@ function lookupState(store, t, stmtId) {
 function effReimb(t, stmtId) {
   const k = reimbKey(t, stmtId);
   const v = lookupState(reimburseData, t, stmtId);
-  return (v !== undefined) ? v : !!t.reimbursable;
+  return (v !== undefined) ? v : !!t.reimbursable; // raw-ok
 }
 function getReimbTotal(stmtId) {
   const stmt = STATEMENTS.find(s=>s.id===stmtId);
@@ -2064,10 +2070,11 @@ function toggleReimburse(stmtId, key) {
   reimburseData[key] = !current;
   // if flipping back to the baked-in default, drop the override entirely
   // instead of storing a redundant explicit value
-  if (reimburseData[key] === !!t.reimbursable) delete reimburseData[key];
+  if (reimburseData[key] === !!t.reimbursable) delete reimburseData[key]; // raw-ok
   saveReimburse();
   pushCloudState();
   updateMonthView(stmtId, activeTopCard[stmtId] || 'All');
+  renderAlerts(stmtId);
   renderReimbView();
 }
 loadReimburse();
@@ -2113,7 +2120,7 @@ function getAllReimbursables() {
   const out = [];
   STATEMENTS.forEach(stmt => {
     stmt.txns.forEach(t => {
-      if (t.reimbursable && !t.credit) out.push({ t, stmtId: stmt.id, stmtLabel: stmt.label });
+      if (effReimb(t, stmt.id) && !t.credit) out.push({ t, stmtId: stmt.id, stmtLabel: stmt.label });
     });
   });
   return out.sort((a,b) => (a.stmtId < b.stmtId ? 1 : -1));
@@ -2148,7 +2155,7 @@ function renderReimbView() {
     const rk = reimbTrackKey(t, stmtId).replace(/'/g,"\\'");
     return `<tr class="${isReceived?'reimb-full-row':''}">
       <td style="color:#8b8fa8;white-space:nowrap">${stmtLabel}<br><span style="font-size:11px">${t.date}</span></td>
-      <td>${t.merchant}<br><span class="card-tag">${t.card||''}</span>${t.note?`<br><span style="font-size:11px;color:#5b8fa8">${t.note}</span>`:''}</td>
+      <td>${t.merchant}<br><span class="card-tag">${t.card||''}</span>${effNote(t,stmtId)?`<br><span style="font-size:11px;color:#5b8fa8">${effNote(t,stmtId)}</span>`:''}</td>
       <td style="text-align:right" class="amt-debit">${fmt(t.amount)}</td>
       <td style="text-align:right">
         <input type="number" class="reimb-amt-input" value="${receivedAmt}" ${isReceived?'disabled':''}
@@ -2188,7 +2195,7 @@ function excludeKey(t, stmtId) { return `${stmtId}::${t.date}::${t.merchant}::${
 function effExcl(t, stmtId) {
   const k = excludeKey(t, stmtId);
   const v = lookupState(excludeData, t, stmtId);
-  return (v !== undefined) ? v : !!t.exclude;
+  return (v !== undefined) ? v : !!t.exclude; // raw-ok
 }
 function getExcludeTotal(stmtId) {
   const stmt = STATEMENTS.find(s=>s.id===stmtId);
@@ -2203,7 +2210,7 @@ function toggleExclude(stmtId, key) {
   if (!t) return;
   const current = effExcl(t, stmtId);
   excludeData[key] = !current;
-  if (excludeData[key] === !!t.exclude) delete excludeData[key];
+  if (excludeData[key] === !!t.exclude) delete excludeData[key]; // raw-ok
   saveExclude();
   pushCloudState();
   updateMonthView(stmtId, activeTopCard[stmtId] || 'All');
@@ -2232,7 +2239,7 @@ function setNote(stmtId, key, val) {
     // defined value and returns ''. Only use `delete` when there is nothing
     // to fall back to, to avoid filling the store with useless entries.
     const t = _txnRegistry[key];
-    if (t && (t.note || '').trim()) notesData[key] = '';
+    if (t && (t.note || '').trim()) notesData[key] = ''; // raw-ok
     else delete notesData[key];
   }
   saveNotes();
@@ -2241,7 +2248,7 @@ function setNote(stmtId, key, val) {
 function effNote(t, stmtId) {
   const k = noteKey(t, stmtId);
   const v = lookupState(notesData, t, stmtId);
-  return (v !== undefined) ? v : (t.note || '');
+  return (v !== undefined) ? v : (t.note || ''); // raw-ok
 }
 loadNotes();
 
@@ -2252,12 +2259,12 @@ let catOverrides = {};
 function loadCatOverrides() { try { catOverrides = JSON.parse(localStorage.getItem('cat_overrides_v1')||'{}'); } catch(e) { catOverrides = {}; } }
 function saveCatOverrides() { localStorage.setItem('cat_overrides_v1', JSON.stringify(catOverrides)); }
 function catOverrideKey(t, stmtId) { return `${stmtId}::${t.date}::${t.merchant}::${t.amount}::${t.card||'__no_card__'}`; }
-function effCat(t, stmtId) { return lookupState(catOverrides, t, stmtId) || t.cat; }
+function effCat(t, stmtId) { return lookupState(catOverrides, t, stmtId) || t.cat; } // raw-ok
 let _allCategoriesCache = null;
 function allCategories() {
   if (_allCategoriesCache) return _allCategoriesCache;
   const cats = new Set(ALL_CATS);
-  STATEMENTS.forEach(s => s.txns.forEach(t => cats.add(t.cat)));
+  STATEMENTS.forEach(s => s.txns.forEach(t => cats.add(t.cat))); // raw-ok
   return _allCategoriesCache = [...cats].sort();
 }
 function setCatOverride(stmtId, key, newCat) {
@@ -2269,12 +2276,13 @@ function setCatOverride(stmtId, key, newCat) {
   // notesData[k] !== undefined check picks it up instead of falling back to
   // the static t.note field.
   const t = _txnRegistry[key];
-  if (t && effNote(t, stmtId) === '[AUTO-synced, category needs review]') {
+  if (t && (effNote(t, stmtId)||'').includes('category needs review')) {
     notesData[key] = '';
     saveNotes();
   }
   pushCloudState();
   updateMonthView(stmtId, activeTopCard[stmtId] || 'All');
+  renderAlerts(stmtId);
 }
 loadCatOverrides();
 
@@ -2726,7 +2734,7 @@ function renderAlerts(stmtId) {
   const wrap = document.getElementById('alert-row-'+stmtId);
   if (!wrap) return;
   const stmt = STATEMENTS.find(s => s.id === stmtId);
-  const needsReview = (stmt.txns||[]).filter(t => (t.note||'').includes('category needs review'));
+  const needsReview = (stmt.txns||[]).filter(t => (effNote(t, stmtId)||'').includes('category needs review'));
   if (!needsReview.length) { wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="alert-banner">⚠ ${needsReview.length} txn${needsReview.length!==1?'s':''} auto-synced from email need category review — <a href="#" onclick="document.getElementById('search-${stmtId}').value='needs review';renderTxns('${stmtId}');return false;">filter them</a></div>`;
 }
@@ -2833,7 +2841,7 @@ function getFilteredTxns(id) {
       if (isReimb) return false;
       if (card !== 'All' && t.card !== card) return false;
       if (activeFilters[id] !== 'All' && activeFilters[id] !== '__reimburse__' && effCat(t, id) !== activeFilters[id]) return false;
-      if (search && !t.merchant.toLowerCase().includes(search) && !t.cat.toLowerCase().includes(search) && !effNote(t,id).toLowerCase().includes(search)) return false;
+      if (search && !t.merchant.toLowerCase().includes(search) && !effCat(t,id).toLowerCase().includes(search) && !effNote(t,id).toLowerCase().includes(search)) return false;
       return true;
     })
     .sort((a,b) => {

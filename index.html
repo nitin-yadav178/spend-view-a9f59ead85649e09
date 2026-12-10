@@ -2123,7 +2123,7 @@ function getAllReimbursables() {
       if (effReimb(t, stmt.id) && !t.credit) out.push({ t, stmtId: stmt.id, stmtLabel: stmt.label });
     });
   });
-  return out.sort((a,b) => (a.stmtId < b.stmtId ? 1 : -1));
+  return out.sort((a,b) => parseTxnDate(b.t, b.stmtId) - parseTxnDate(a.t, a.stmtId));
 }
 
 function renderReimbView() {
@@ -2500,6 +2500,12 @@ function renderBudgetBuckets(stmtId) {
         <div class="budget-bar"><div class="budget-fill" style="transform:scaleX(${cap ? Math.min(pct,100)/100 : Math.min(spent>0?10:0,100)/100}); background:${barColor}"></div></div>
       </div>`;
   });
+  const totSpent = BUDGET_BUCKETS.reduce((a,b) => a + (spend[b]||0), 0);
+  const totCap = BUDGET_BUCKETS.reduce((a,b) => a + (targets[b]||0), 0);
+  const totChip = !totCap ? '' : (totSpent > totCap
+    ? `<span class="budget-chip over">⚠ over by ${fmt(totSpent - totCap)}</span>`
+    : `<span class="budget-chip ok">✓ ${fmt(totCap - totSpent)} left</span>`);
+  html += `<div class="budget-bucket-row" style="border-top:1px solid var(--border);padding-top:12px"><div class="budget-bucket-top"><span class="budget-bucket-name" style="width:auto">Total</span><span class="budget-bucket-spent">${fmtL(totSpent)}${totCap ? ' / ' + fmtL(totCap) : ''}</span>${totChip}</div></div>`;
   wrap.innerHTML = html;
 }
 

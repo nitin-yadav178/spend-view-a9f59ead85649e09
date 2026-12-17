@@ -2695,7 +2695,7 @@ const ROUTING_RULES = {
     'Utilities':            { card: 'Google Pay Flex', cap: null,              fallback: 'HSBC TravelOne', rate: '~3-15%' },
     'Travel':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2-4%' },
     'Transport':            { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
-    'Petrol':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
+    'Petrol':               { card: 'HSBC Live+',      cap: null,              fallback: null,             rate: '₹250/qtr', note: 'Only if contactless tap ≥₹10k fuel/qtr — else 0. Tap, do not swipe.' },
     'Health':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
     'Home Services':        { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
     'Home & Furniture':     { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' }
@@ -2763,6 +2763,7 @@ function renderRouting(stmtId) {
       }
     } else {
       rec = `<b style="color:#06d6a0">${r.card}</b> <span style="color:#8b8fa8">(${r.rate})</span>`;
+      if (r.note) note = r.note;
     }
     return `
       <tr>

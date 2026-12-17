@@ -1948,7 +1948,7 @@ const STATEMENTS = [
 //  CONSTANTS
 // ═══════════════════════════════════════════════
 const COLORS = ['#ef476f','#ffa62b','#06d6a0','#4ea8de','#a685e2','#ff7f50','#2dd4bf','#f472b6','#60a5fa','#ffd60a','#9ca3af','#e879f9'];
-const ALL_CATS = ['Food & Dining','Home & Furniture','Travel','Shopping','Subscriptions','Home Services','Grocery + QC','Health','Transport','Petrol','Taxes'];
+const ALL_CATS = ['Food & Dining','Home & Furniture','Travel','Shopping','Subscriptions','Home Services','Grocery + QC','Health','Transport','Petrol','Utilities','Taxes'];
 
 function catColor(name) {
   const idx = ALL_CATS.indexOf(name);
@@ -2344,6 +2344,7 @@ const CAT_TO_BUDGET_BUCKET = {
   'Home & Furniture': 'others',
   'Subscriptions & Misc': 'others',
   'Subscriptions': 'others',
+  'Utilities': 'others',
   'Travel': 'travel',
   'Taxes': 'others',
 };
@@ -2666,8 +2667,124 @@ function updateMonthView(stmtId, card) {
   renderCharts(stmt, cats, netSpend);
   renderSparkline(stmtId);
   renderBudgetBuckets(stmtId);
+  renderRouting(stmtId);
   renderMoM(stmtId);
   renderTxns(stmtId);
+}
+
+// ═══════════════════════════════════════════════
+//  SMART ROUTING — "next spend goes on which card"
+//  Mirror of Card Rewards Optimizer/routing-rules.json. Update BOTH files
+//  together when card caps change. Atlas + Amex intentionally excluded
+//  (Atlas closing, Amex held but not routed to). Forex = Scapia (not shown).
+// ═══════════════════════════════════════════════
+const ROUTING_RULES = {
+  shared_caps: {
+    live_plus_accel: {
+      label: 'HSBC Live+ accelerated (shared cap)',
+      scope: ['Food & Dining','Grocery + QC','Shopping','Subscriptions & Misc'],
+      monthly_spend_cap: 12000,
+      rate: '10% cashback'
+    }
+  },
+  routing: {
+    'Food & Dining':        { card: 'HSBC Live+',      cap: 'live_plus_accel', fallback: 'HSBC TravelOne', rate: '10%' },
+    'Grocery + QC':         { card: 'HSBC Live+',      cap: 'live_plus_accel', fallback: 'HSBC TravelOne', rate: '10%' },
+    'Shopping':             { card: 'HSBC Live+',      cap: 'live_plus_accel', fallback: 'HSBC TravelOne', rate: '10%' },
+    'Subscriptions & Misc': { card: 'HSBC Live+',      cap: 'live_plus_accel', fallback: 'HSBC TravelOne', rate: '10%' },
+    'Utilities':            { card: 'Google Pay Flex', cap: null,              fallback: 'HSBC TravelOne', rate: '~3-15%' },
+    'Travel':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2-4%' },
+    'Transport':            { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
+    'Petrol':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
+    'Health':               { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
+    'Home Services':        { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' },
+    'Home & Furniture':     { card: 'HSBC TravelOne',  cap: null,              fallback: null,             rate: '2%' }
+  }
+};
+
+// Sum MTD spend (this month, excludes + reimbursables stripped) across all
+// categories listed in a shared-cap's scope. Used to decide how much Live+
+// headroom is left: ₹12k − already-spent-on-Live+-in-those-cats.
+function getSharedCapUsed(stmt, capId) {
+  const cap = ROUTING_RULES.shared_caps[capId];
+  if (!cap) return 0;
+  const { txns } = getStats(stmt, 'All');
+  return txns
+    .filter(t => !t.credit && !effReimb(t, stmt.id))
+    .filter(t => cap.scope.includes(effCat(t, stmt.id)))
+    .filter(t => (t.card||'').toUpperCase().includes('LIVE+') || (t.card||'').toUpperCase().includes('LIVE PLUS'))
+    .reduce((s, t) => s + t.amount, 0);
+}
+
+function renderRouting(stmtId) {
+  const wrap = document.getElementById('routing-'+stmtId);
+  if (!wrap) return;
+  const stmt = STATEMENTS.find(s => s.id === stmtId);
+  if (!stmt) { wrap.innerHTML = ''; return; }
+
+  // Only show categories with spend this month, biggest first.
+  const { cats } = getStats(stmt, 'All');
+  const active = cats.filter(c => c.amount > 0 && ROUTING_RULES.routing[c.name]);
+
+  // Pre-compute shared-cap usage once per cap.
+  const capUsage = {};
+  for (const capId of Object.keys(ROUTING_RULES.shared_caps)) {
+    const cap = ROUTING_RULES.shared_caps[capId];
+    capUsage[capId] = { used: getSharedCapUsed(stmt, capId), cap: cap.monthly_spend_cap, label: cap.label };
+  }
+
+  const capBanner = Object.entries(capUsage).map(([id, u]) => {
+    const pct = Math.min(100, Math.round(u.used / u.cap * 100));
+    const remaining = Math.max(0, u.cap - u.used);
+    const barColor = pct >= 100 ? '#9ca3af' : (pct >= 80 ? '#ffa62b' : '#06d6a0');
+    return `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa8;margin-bottom:4px">
+          <span>${u.label}</span>
+          <span><b style="color:#e8e9f3">${fmt(u.used)}</b> of ${fmt(u.cap)} used · <b style="color:${barColor}">${fmt(remaining)}</b> left</span>
+        </div>
+        <div style="height:6px;background:#1d1f33;border-radius:3px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${barColor}"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const rows = active.map(c => {
+    const r = ROUTING_RULES.routing[c.name];
+    let rec, note = '';
+    if (r.cap) {
+      const u = capUsage[r.cap];
+      const left = Math.max(0, u.cap - u.used);
+      if (left > 0) {
+        rec = `Next <b>${fmt(left)}</b> on <b style="color:#06d6a0">${r.card}</b> <span style="color:#8b8fa8">(${r.rate})</span>`;
+        if (r.fallback) note = `Then switch to ${r.fallback}`;
+      } else {
+        rec = `<b style="color:#4ea8de">${r.fallback}</b> <span style="color:#8b8fa8">(${r.card} cap exhausted)</span>`;
+      }
+    } else {
+      rec = `<b style="color:#06d6a0">${r.card}</b> <span style="color:#8b8fa8">(${r.rate})</span>`;
+    }
+    return `
+      <tr>
+        <td style="padding:8px 0;color:#e8e9f3"><span class="chip" style="background:${catColor(c.name)}20;color:${catColor(c.name)};padding:2px 8px;border-radius:10px;font-size:11px">${c.name}</span></td>
+        <td style="padding:8px 0;text-align:right;color:#8b8fa8;font-size:12px">${fmt(c.amount)} MTD</td>
+        <td style="padding:8px 0 8px 16px">${rec}${note?`<div style="font-size:11px;color:#8b8fa8;margin-top:2px">${note}</div>`:''}</td>
+      </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="card-sub" style="margin-bottom:10px">Where to swipe next, by category — based on this month's spend so far</div>
+    ${capBanner}
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="color:#8b8fa8;font-size:11px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #2a2d47">
+        <th style="text-align:left;padding:6px 0;font-weight:500">Category</th>
+        <th style="text-align:right;padding:6px 0;font-weight:500">Spent</th>
+        <th style="text-align:left;padding:6px 0 6px 16px;font-weight:500">Recommendation</th>
+      </tr></thead>
+      <tbody>${rows || '<tr><td colspan="3" style="padding:16px 0;color:#8b8fa8;text-align:center">No routed spend yet this month.</td></tr>'}</tbody>
+    </table>
+    <div style="margin-top:12px;font-size:11px;color:#6b6e85">Scapia = forex only · Atlas + Amex not routed · Rules: Card Rewards Optimizer/routing-rules.json</div>
+  `;
 }
 
 // ═══════════════════════════════════════════════
@@ -2707,6 +2824,12 @@ function buildMonthView(stmt) {
       <h2>Monthly Budget</h2>
       <div class="card-sub">Target vs spend this month, by bucket</div>
       <div id="budget-buckets-${stmt.id}"></div>
+    </div>
+
+    <!-- Smart Routing — which card next, per category -->
+    <div class="card" id="routing-wrap-${stmt.id}">
+      <h2>Smart Routing</h2>
+      <div id="routing-${stmt.id}"></div>
     </div>
 
     <!-- Charts -->
@@ -2771,6 +2894,7 @@ function buildMonthView(stmt) {
   buildFilters(stmt);
   renderAlerts(stmt.id);
   renderBudgetBuckets(stmt.id);
+  renderRouting(stmt.id);
   renderRecurring(stmt.id);
   renderMoM(stmt.id);
   renderTxns(stmt.id);

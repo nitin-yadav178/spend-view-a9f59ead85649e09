@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f1117">
+<meta name="theme-color" content="#f8f8f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Personal Spend Tracker</title>
@@ -12,19 +12,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Palette/radius/status colors lifted from Astryx (meta/astryx) neutral theme, dark mode —
-   same CSS var names kept so no HTML/JS below needed changing. */
+/* Light theme tokens from the dashboard-design-skill (references/tokens.md):
+   calm grey page, white cards, one accent blue + money green. Same CSS var
+   names kept so no HTML/JS below needed changing. */
 :root {
-  --bg:#1b1b1b; --bg-tab:#111111;
-  --surface:#262626; --surface-2:#303030; --surface-3:#3b3b3b;
-  --border:rgba(255,255,255,.1); --border-strong:#525252; --border-strong-hover:#6a6a6a;
-  --divider:#262626; --divider-table:#1b1b1b;
-  --ink:#f1f1f1; --ink-strong:#fff; --muted:#9e9e9e; --muted-2:#d4d4d4;
-  --accent:#6d9cfe; --accent-2:#a7c4ff;
-  --danger:#ff705d; --danger-bg:rgba(255,112,93,.12);
-  --warning:#ffce2f;
-  --success:#64af4c; --success-bg:rgba(100,175,76,.12);
-  --info:#6d9cfe;
+  --bg:#f8f8f6; --bg-tab:#ffffff;
+  --surface:#ffffff; --surface-2:#f1f1ef; --surface-3:#f3f3f1;
+  --border:rgb(0 0 0 / .075); --border-strong:rgb(0 0 0 / .14); --border-strong-hover:rgb(0 0 0 / .22);
+  --divider:rgb(0 0 0 / .075); --divider-table:rgb(0 0 0 / .075);
+  --ink:#17171a; --ink-strong:#000; --muted:#66666d; --muted-2:#48484d;
+  --accent:#3e63dd; --accent-2:#7b96ff;
+  --danger:#d23f45; --danger-bg:rgba(210,63,69,.1);
+  --warning:#c98a00;
+  --success:#0f7f57; --success-bg:rgba(15,127,87,.1);
+  --info:#3e63dd;
+  --shadow-card:0 1px 2px rgb(0 0 0 / .04), 0 1px 1px rgb(0 0 0 / .02);
   --radius-element:0.625rem; --radius-container:0.75rem;
 }
 
@@ -32,19 +34,19 @@
 body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
 
 /* ── Header ── */
-.header { background:linear-gradient(135deg,var(--surface),var(--surface-2)); padding:24px 40px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.header { background:var(--surface); padding:24px 40px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
 .header h1 { font-size:19px; font-weight:600; color:var(--ink-strong); }
 .header .sub { font-size:12px; color:var(--muted); margin-top:3px; }
 
-/* ── Tab bar ── */
-.tab-bar { background:var(--bg-tab); border-bottom:1px solid var(--border); padding:0 40px; display:flex; align-items:center; gap:4px; overflow-x:auto; }
-.tab { padding:14px 20px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all .2s; }
-.tab:hover { color:var(--muted-2); }
-.tab.active { color:var(--ink-strong); border-bottom-color:var(--accent); }
+/* ── Tab bar: segmented pill toolbar ── */
+.tab-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:10px 40px; display:flex; align-items:center; gap:4px; overflow-x:auto; }
+.tab { padding:8px 16px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; border-radius:20px; white-space:nowrap; transition:all .15s; }
+.tab:hover { color:var(--ink); background:var(--surface-2); }
+.tab.active { color:var(--on-accent,#fff); background:var(--accent); }
 .tab.trends { margin-left:auto; color:var(--info); }
-.tab.trends.active { color:var(--info); border-bottom-color:var(--info); }
+.tab.trends.active { color:#fff; background:var(--info); }
 .tab.reimb { color:var(--success); }
-.tab.reimb.active { color:var(--success); border-bottom-color:var(--success); }
+.tab.reimb.active { color:#fff; background:var(--success); }
 .tab-divider { width:1px; height:20px; background:var(--border); margin:0 8px; }
 
 /* ── Container ── */
@@ -56,7 +58,7 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
 .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; position:relative; overflow:hidden; }
 .kpi .label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
-.kpi .value { font-size:24px; font-weight:700; }
+.kpi .value { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
 .kpi .sub { font-size:12px; color:var(--muted); margin-top:4px; }
 .kpi-spark { position:absolute; right:14px; bottom:10px; width:72px; height:30px; opacity:.85; }
 .kpi.red .value { color:var(--danger); }
@@ -69,7 +71,7 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
 .card h2 { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:18px; }
 
-.donut-wrap { position:relative; width:280px; height:280px; margin:0 auto 18px; filter:drop-shadow(0 4px 20px rgba(91,97,168,.25)); }
+.donut-wrap { position:relative; width:280px; height:280px; margin:0 auto 18px; filter:drop-shadow(0 4px 20px rgba(109,156,254,.2)); }
 .donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; }
 .donut-center .big { font-size:25px; font-weight:800; color:var(--ink-strong); letter-spacing:-.3px; }
 .donut-center .sm { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
@@ -79,7 +81,7 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .legend-item:last-child { border-bottom:none; }
 .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
 .legend-name { font-size:12px; color:var(--muted-2); margin-left:9px; }
-.legend-amt { font-size:12px; font-weight:600; color:var(--ink-strong); }
+.legend-amt { font-size:12px; font-weight:600; color:var(--ink-strong); font-variant-numeric:tabular-nums; }
 .legend-pct { font-size:11px; color:var(--muted); width:30px; text-align:right; margin-left:10px; }
 
 .bar-wrap { height:300px; }
@@ -98,7 +100,7 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .card-filter-bar-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-right:4px; }
 .card-filter-btn { background:var(--surface-3); border:1px solid var(--border); color:var(--muted); padding:7px 18px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; transition:all .2s; white-space:nowrap; }
 .card-filter-btn:hover { color:var(--muted-2); border-color:var(--border-strong); }
-.card-filter-btn.active { background:var(--border-strong); border-color:var(--accent); color:var(--ink-strong); box-shadow:0 0 0 1px #5b61a840; }
+.card-filter-btn.active { background:rgba(109,156,254,.12); border-color:var(--accent); color:var(--ink-strong); box-shadow:0 0 0 1px rgba(109,156,254,.25); }
 .filter-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:5px 12px; border-radius:16px; font-size:11px; cursor:pointer; transition:all .2s; }
 .filter-btn:hover,.filter-btn.active { background:var(--border-strong); border-color:var(--accent); color:var(--ink-strong); }
 .search-box { background:var(--surface-2); border:1px solid var(--border); color:var(--ink); padding:7px 12px; border-radius:8px; font-size:12px; width:200px; outline:none; }
@@ -109,12 +111,12 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .txn-scroll table.txn { margin:0; }
 .txn-scroll thead th {
   position:sticky; top:0; z-index:3;
-  background:var(--surface-3, #23263a);
+  background:var(--surface-3, #f3f3f1);
   box-shadow:inset 0 -1px 0 var(--border-strong);
 }
 .txn-scroll tfoot td {
   position:sticky; bottom:0; z-index:3;
-  background:var(--surface-3, #23263a);
+  background:var(--surface-3, #f3f3f1);
   box-shadow:inset 0 1px 0 var(--border-strong);
   font-weight:700; font-size:13px;
 }
@@ -127,17 +129,17 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
   background:var(--surface-2); border:1px solid var(--border);
   border-radius:9px; padding:8px 14px; min-width:104px;
 }
-.txn-summary .sum-cell.is-primary { border-color:var(--accent); background:#5b61a81f; }
+.txn-summary .sum-cell.is-primary { border-color:var(--accent); background:rgba(109,156,254,.08); }
 .txn-summary .sum-label {
   font-size:9.5px; letter-spacing:.6px; text-transform:uppercase;
   color:var(--muted); margin-bottom:3px; white-space:nowrap;
 }
-.txn-summary .sum-value { font-size:16px; font-weight:700; color:var(--ink-strong); white-space:nowrap; }
-.txn-summary .sum-value.neg { color:#2ec4b6; }
+.txn-summary .sum-value { font-size:16px; font-weight:700; color:var(--ink-strong); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.txn-summary .sum-value.neg { color:var(--success); }
 .txn-summary .sum-sub { font-size:10px; color:var(--muted); margin-top:2px; white-space:nowrap; }
 .filter-crumb {
   display:inline-flex; align-items:center; gap:6px;
-  background:#5b61a826; border:1px solid var(--accent); color:var(--ink-strong);
+  background:rgba(109,156,254,.1); border:1px solid var(--accent); color:var(--ink-strong);
   border-radius:14px; padding:3px 10px; font-size:11px;
 }
 .filter-crumb .x { cursor:pointer; opacity:.7; font-weight:700; }
@@ -160,9 +162,9 @@ table.txn td { padding:10px 14px; font-size:13px; border-bottom:1px solid var(--
 table.txn tr:last-child td { border-bottom:none; }
 table.txn tr:hover td { background:var(--surface-3); }
 .cat-pill { display:inline-block; padding:2px 9px; border-radius:10px; font-size:11px; font-weight:500; }
-.amt-debit { font-weight:600; color:var(--ink); }
-.amt-credit { font-weight:600; color:var(--success); }
-.amt-large { font-weight:600; color:var(--danger); }
+.amt-debit { font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+.amt-credit { font-weight:600; color:var(--success); font-variant-numeric:tabular-nums; }
+.amt-large { font-weight:600; color:var(--danger); font-variant-numeric:tabular-nums; }
 .card-tag { font-size:11px; color:var(--muted); }
 .no-results { text-align:center; color:var(--muted); padding:28px; font-size:13px; }
 
@@ -187,7 +189,7 @@ table.txn tr:hover td { background:var(--surface-3); }
 .reimb-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:3px 9px; border-radius:10px; font-size:10px; cursor:pointer; transition:all .2s; opacity:.55; white-space:nowrap; }
 table.txn tr:hover .reimb-btn, table.txn tr:focus-within .reimb-btn, .reimb-btn:focus-visible { opacity:1; }
 .reimb-btn.active { background:var(--success-bg); border-color:var(--success); color:var(--success); opacity:1 !important; }
-tr.reimb-row td { background:#0d2020 !important; }
+tr.reimb-row td { background:rgba(100,175,76,.06) !important; }
 
 /* ── Exclude ── */
 .exclude-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:3px 9px; border-radius:10px; font-size:10px; cursor:pointer; transition:all .2s; opacity:.55; white-space:nowrap; margin-left:4px; }
@@ -209,13 +211,13 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
 .cat-select:hover { box-shadow:inset 0 0 0 1px currentColor; }
 .cat-select:focus-visible { box-shadow:inset 0 0 0 2px currentColor; }
 .note-input { background:var(--surface-2); border:1px solid var(--border); color:var(--ink); padding:5px 9px; border-radius:6px; font-size:11.5px; width:100%; outline:none; }
-.note-input::placeholder { color:#5b5f74; }
+.note-input::placeholder { color:var(--muted); }
 .note-input:focus { border-color:var(--accent); }
-.note-input:not(:placeholder-shown) { border-color:#3a5a4a; background:#1a2420; }
+.note-input:not(:placeholder-shown) { border-color:rgba(100,175,76,.4); background:rgba(100,175,76,.06); }
 
 /* ── Alert banner ── */
-.alert-banner { background:var(--danger-bg); border:1px solid var(--danger); color:#ffb3ba; padding:12px 18px; border-radius:10px; font-size:13px; margin-bottom:20px; }
-.alert-banner a { color:#fff; text-decoration:underline; }
+.alert-banner { background:var(--danger-bg); border:1px solid var(--danger); color:var(--danger); padding:12px 18px; border-radius:10px; font-size:13px; margin-bottom:20px; }
+.alert-banner a { color:var(--ink-strong); text-decoration:underline; }
 
 /* ── Budget strip ── */
 .budget-strip { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 22px; margin-bottom:20px; }
@@ -248,7 +250,7 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
 .card .card-sub { font-size:11px; color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0; margin-top:-12px; margin-bottom:16px; }
 .recurring-summary { font-size:13px; color:var(--muted-2); margin-bottom:14px; }
 .recurring-summary b { color:var(--ink-strong); }
-.mom-total { font-size:22px; font-weight:700; margin-bottom:4px; }
+.mom-total { font-size:22px; font-weight:700; margin-bottom:4px; font-variant-numeric:tabular-nums; }
 .mom-total.up { color:var(--danger); }
 .mom-total.down { color:var(--success); }
 .mom-sub { font-size:12px; color:var(--muted); margin-bottom:16px; }
@@ -372,9 +374,9 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
 body { min-height:100dvh; -webkit-text-size-adjust:100%; }
 @media (hover:none) { .tab, .card-filter-btn, .filter-btn, button { -webkit-tap-highlight-color:transparent; } }
 .cloud-sync-indicator { margin-top:4px; font-size:11px; min-height:14px; }
-.cloud-sync-indicator.sync-syncing { color:#f4a261; }
-.cloud-sync-indicator.sync-ok { color:#2ec4b6; }
-.cloud-sync-indicator.sync-err { color:#e63946; }
+.cloud-sync-indicator.sync-syncing { color:var(--warning); }
+.cloud-sync-indicator.sync-ok { color:var(--success); }
+.cloud-sync-indicator.sync-err { color:var(--danger); }
 .sortable-th { cursor:pointer; user-select:none; }
 .sortable-th:hover { color:var(--ink-strong); }
 .sort-arrow { font-size:10px; }
@@ -393,7 +395,7 @@ tr.reimb-full-row td { opacity:0.55; }
 .person-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
 .person-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
 .person-name { font-size:13px; font-weight:600; color:var(--ink-strong); }
-.person-amt { font-size:26px; font-weight:700; color:var(--ink-strong); letter-spacing:-.5px; }
+.person-amt { font-size:26px; font-weight:700; color:var(--ink-strong); letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
 .person-meta { font-size:11px; color:var(--muted); margin-top:3px; }
 .person-share-bar { height:6px; border-radius:4px; background:var(--surface-3); overflow:hidden; margin-top:12px; }
 .person-share-fill { height:100%; border-radius:4px; }
@@ -412,7 +414,7 @@ tr.reimb-full-row td { opacity:0.55; }
     <h1>Personal Spend Tracker</h1>
     <div class="sub">All cards · Grouped by actual spend date · One view</div>
   </div>
-  <div style="font-size:12px;color:#8b8fa8;text-align:right">
+  <div style="font-size:12px;color:var(--muted);text-align:right">
     <div id="headerMeta"></div>
     <button id="manualSaveBtn" onclick="manualSave()" style="margin-top:4px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:inherit;cursor:pointer;font-size:12px;">💾 Save</button>
     <div id="cloud-sync-indicator" class="cloud-sync-indicator"></div>
@@ -2000,6 +2002,32 @@ const STATEMENTS = [
           { date:"21 Dec", merchant:"UBER INDIA", cat:"Transport", amount:316.81, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
           { date:"21 Dec", merchant:"AMAZON PAY INDIA PRIVA", cat:"Shopping", amount:473.0, credit:false, card:"HSBC TravelOne", source:"email" },
           { date:"21 Dec", merchant:"Shree Ganesh Medicos", cat:"Shopping", amount:50.0, credit:false, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"24 Dec", merchant:"ZEPTO MARKETPLACE P", cat:"Grocery + QC", amount:395.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"24 Dec", merchant:"SWIGGY LIMI", cat:"Food & Dining", amount:7554.0, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"24 Dec", merchant:"M S S S WINES", cat:"Food & Dining", amount:1385.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"24 Dec", merchant:"COLDBITE BELAPUR", cat:"Shopping", amount:535.0, credit:false, card:"HSBC TravelOne", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"24 Dec", merchant:"ZEPTO MARKETPLACE PRIV", cat:"Grocery + QC", amount:240.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"24 Dec", merchant:"UBER INDIA", cat:"Transport", amount:746.19, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"24 Dec", merchant:"BREWBAY INN", cat:"Shopping", amount:64.05, credit:false, card:"Axis Atlas (Meenakshi)", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"24 Dec", merchant:"UBER INDIA", cat:"Transport", amount:371.76, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"24 Dec", merchant:"UBER INDIA SYSTEMS", cat:"Transport", amount:282.75, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"24 Dec", merchant:"SWIGGY LIMI", cat:"Food & Dining", amount:4000.0, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"23 Dec", merchant:"ZOMATO CYBS", cat:"Food & Dining", amount:5386.8, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"23 Dec", merchant:"UBER INDIA", cat:"Transport", amount:277.4, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"23 Dec", merchant:"ZOMATO", cat:"Food & Dining", amount:125.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"23 Dec", merchant:"UBER INDIA", cat:"Transport", amount:342.28, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"23 Dec", merchant:"UBER INDIA SYSTEMS", cat:"Transport", amount:206.99, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"22 Dec", merchant:"PVR LIMITED", cat:"Food & Dining", amount:470.0, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"22 Dec", merchant:"UBER INDIA SYSTEMS", cat:"Transport", amount:291.11, credit:false, card:"HSBC TravelOne", source:"email" },
+          { date:"22 Dec", merchant:"UBER INDIA", cat:"Transport", amount:345.81, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"22 Dec", merchant:"Daalchini", cat:"Food & Dining", amount:30.0, credit:false, card:"Axis Neo/Flipkart", source:"email" },
+          { date:"22 Dec", merchant:"BREWBAY INN", cat:"Shopping", amount:73.5, credit:false, card:"Axis Atlas (Meenakshi)", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"22 Dec", merchant:"RAZ*Sia Hom", cat:"Shopping", amount:563.1, credit:false, card:"Axis Atlas (Meenakshi)", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"22 Dec", merchant:"BREWBAY INN", cat:"Shopping", amount:64.05, credit:false, card:"Axis Atlas (Meenakshi)", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"22 Dec", merchant:"UBER INDIA", cat:"Transport", amount:339.6, credit:false, card:"Axis Atlas (Meenakshi)", source:"email" },
+          { date:"23 Dec", merchant:"Mohammed Raza", cat:"Shopping", amount:30.0, credit:false, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"22 Dec", merchant:"Shree Ganesh Medicos", cat:"Shopping", amount:50.0, credit:false, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
+          { date:"24 Dec", merchant:"Google India Digital Services Pvt Ltd", cat:"Shopping", amount:2.0, credit:true, card:"HDFC Savings", note:"[AUTO-synced, category needs review]", source:"email" },
     ]
   }
 ];
@@ -2254,7 +2282,7 @@ function renderReimbView() {
     const outstanding = t.amount - receivedAmt;
     const rk = reimbTrackKey(t, stmtId).replace(/'/g,"\\'");
     return `<tr class="${isReceived?'reimb-full-row':''}">
-      <td style="color:#8b8fa8;white-space:nowrap">${stmtLabel}<br><span style="font-size:11px">${t.date}</span></td>
+      <td style="color:var(--muted);white-space:nowrap">${stmtLabel}<br><span style="font-size:11px">${t.date}</span></td>
       <td>${t.merchant}<br><span class="card-tag">${t.card||''}</span>${effNote(t,stmtId)?`<br><span style="font-size:11px;color:#5b8fa8">${effNote(t,stmtId)}</span>`:''}</td>
       <td style="text-align:right" class="amt-debit">${fmt(t.amount)}</td>
       <td style="text-align:right">
@@ -2276,7 +2304,7 @@ function renderReimbView() {
   container.innerHTML = `
     ${kpiHtml}
     <div class="reimb-table-wrap">
-      <h2 style="font-size:12px;font-weight:600;color:#8b8fa8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:18px">Reimbursement Claims</h2>
+      <h2 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:18px">Reimbursement Claims</h2>
       ${items.length ? `
       <table class="txn"><thead><tr>
         <th>Month / Date</th><th>Merchant</th><th style="text-align:right">Claimed</th>
@@ -2580,7 +2608,7 @@ function renderBudgetBuckets(stmtId) {
     const cap = targets[b] || 0;
     const color = BUDGET_COLORS[b];
     const pct = cap ? (spent / cap) * 100 : 0;
-    const barColor = !cap ? '#555' : (pct > 100 ? '#e63946' : (pct >= 80 ? '#f4a261' : color));
+    const barColor = !cap ? '#9ca3af' : (pct > 100 ? '#d23f45' : (pct >= 80 ? '#c98a00' : color));
     const inputId = `budget-input-${stmtId}-${b}`;
     const chip = !cap
       ? `<span class="budget-chip">no target</span>`
@@ -2621,7 +2649,7 @@ function renderRecurring(stmtId) {
   let html = `<div class="recurring-summary"><b>${fmtL(monthly)}</b> this month · ${list.length} merchant${list.length!==1?'s':''} · ~<b>${fmtL(annual)}</b>/yr</div>`;
   html += `<table class="txn"><thead><tr><th>Merchant</th><th style="text-align:center">Months</th><th style="text-align:right">This month</th><th style="text-align:right">~ / yr</th></tr></thead><tbody>`;
   list.forEach(r => {
-    html += `<tr><td>${r.label}</td><td style="text-align:center;color:#8b8fa8">${r.months}</td><td style="text-align:right" class="amt-debit">${fmt(r.amount)}</td><td style="text-align:right;color:#8b8fa8">${fmtL(r.annual)}</td></tr>`;
+    html += `<tr><td>${r.label}</td><td style="text-align:center;color:var(--muted)">${r.months}</td><td style="text-align:right" class="amt-debit">${fmt(r.amount)}</td><td style="text-align:right;color:var(--muted)">${fmtL(r.annual)}</td></tr>`;
   });
   html += `</tbody></table>`;
   wrap.innerHTML = html;
@@ -2694,13 +2722,13 @@ function renderCharts(stmt, cats, netSpend) {
   if (stmtCharts[id]) { stmtCharts[id].donut?.destroy(); stmtCharts[id].bar?.destroy(); }
   const donut = new Chart(document.getElementById('donut-'+id), {
     type:'doughnut',
-    data:{ labels:cats.map(c=>c.name), datasets:[{ data:cats.map(c=>c.amount), backgroundColor:cats.map(c=>c.color), borderWidth:2, borderColor:'#1a1d2e', hoverOffset:5 }] },
+    data:{ labels:cats.map(c=>c.name), datasets:[{ data:cats.map(c=>c.amount), backgroundColor:cats.map(c=>c.color), borderWidth:2, borderColor:'#ffffff', hoverOffset:5 }] },
     options:{ cutout:'66%', plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx=>` ${fmt(ctx.parsed)} (${((ctx.parsed/netSpend)*100).toFixed(1)}%)` }}}, animation:{duration:REDUCED_MOTION?0:700, easing:'easeOutQuart'} }
   });
   const bar = new Chart(document.getElementById('bar-'+id), {
     type:'bar',
     data:{ labels:cats.map(c=>c.name), datasets:[{ data:cats.map(c=>c.amount), backgroundColor:cats.map(c=>c.color+'bb'), borderColor:cats.map(c=>c.color), borderWidth:1, borderRadius:5 }] },
-    options:{ indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.x)}`}}}, scales:{ x:{grid:{color:'#2a2d3e'}, ticks:{color:'#8b8fa8', callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}, y:{grid:{display:false}, ticks:{color:'#c8cad8', font:{size:12}}} }, animation:{duration:REDUCED_MOTION?0:700, easing:'easeOutQuart'} }
+    options:{ indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.x)}`}}}, scales:{ x:{grid:{color:'#e9e9e6'}, ticks:{color:'#66666d', callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}, y:{grid:{display:false}, ticks:{color:'#48484d', font:{size:12}}} }, animation:{duration:REDUCED_MOTION?0:700, easing:'easeOutQuart'} }
   });
   stmtCharts[id] = { ...(stmtCharts[id]||{}), donut, bar };
   const leg = document.getElementById('legend-'+id);
@@ -2799,11 +2827,11 @@ function renderRouting(stmtId) {
     const barColor = pct >= 100 ? '#9ca3af' : (pct >= 80 ? '#ffa62b' : '#06d6a0');
     return `
       <div style="margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b8fa8;margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
           <span>${u.label}</span>
-          <span><b style="color:#e8e9f3">${fmt(u.used)}</b> of ${fmt(u.cap)} used · <b style="color:${barColor}">${fmt(remaining)}</b> left</span>
+          <span><b style="color:var(--ink-strong)">${fmt(u.used)}</b> of ${fmt(u.cap)} used · <b style="color:${barColor}">${fmt(remaining)}</b> left</span>
         </div>
-        <div style="height:6px;background:#1d1f33;border-radius:3px;overflow:hidden">
+        <div style="height:6px;background:#efefec;border-radius:3px;overflow:hidden">
           <div style="width:${pct}%;height:100%;background:${barColor}"></div>
         </div>
       </div>`;
@@ -2816,20 +2844,20 @@ function renderRouting(stmtId) {
       const u = capUsage[r.cap];
       const left = Math.max(0, u.cap - u.used);
       if (left > 0) {
-        rec = `Next <b>${fmt(left)}</b> on <b style="color:#06d6a0">${r.card}</b> <span style="color:#8b8fa8">(${r.rate})</span>`;
+        rec = `Next <b>${fmt(left)}</b> on <b style="color:#06d6a0">${r.card}</b> <span style="color:var(--muted)">(${r.rate})</span>`;
         if (r.fallback) note = `Then switch to ${r.fallback}`;
       } else {
-        rec = `<b style="color:#4ea8de">${r.fallback}</b> <span style="color:#8b8fa8">(${r.card} cap exhausted)</span>`;
+        rec = `<b style="color:#4ea8de">${r.fallback}</b> <span style="color:var(--muted)">(${r.card} cap exhausted)</span>`;
       }
     } else {
-      rec = `<b style="color:#06d6a0">${r.card}</b> <span style="color:#8b8fa8">(${r.rate})</span>`;
+      rec = `<b style="color:#06d6a0">${r.card}</b> <span style="color:var(--muted)">(${r.rate})</span>`;
       if (r.note) note = r.note;
     }
     return `
       <tr>
-        <td style="padding:8px 0;color:#e8e9f3"><span class="chip" style="background:${catColor(c.name)}20;color:${catColor(c.name)};padding:2px 8px;border-radius:10px;font-size:11px">${c.name}</span></td>
-        <td style="padding:8px 0;text-align:right;color:#8b8fa8;font-size:12px">${fmt(c.amount)} MTD</td>
-        <td style="padding:8px 0 8px 16px">${rec}${note?`<div style="font-size:11px;color:#8b8fa8;margin-top:2px">${note}</div>`:''}</td>
+        <td style="padding:8px 0;color:var(--ink-strong)"><span class="chip" style="background:${catColor(c.name)}20;color:${catColor(c.name)};padding:2px 8px;border-radius:10px;font-size:11px">${c.name}</span></td>
+        <td style="padding:8px 0;text-align:right;color:var(--muted);font-size:12px">${fmt(c.amount)} MTD</td>
+        <td style="padding:8px 0 8px 16px">${rec}${note?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${note}</div>`:''}</td>
       </tr>`;
   }).join('');
 
@@ -2837,14 +2865,14 @@ function renderRouting(stmtId) {
     <div class="card-sub" style="margin-bottom:10px">Where to swipe next, by category — based on this month's spend so far</div>
     ${capBanner}
     <table style="width:100%;border-collapse:collapse;font-size:13px">
-      <thead><tr style="color:#8b8fa8;font-size:11px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #2a2d47">
+      <thead><tr style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--divider)">
         <th style="text-align:left;padding:6px 0;font-weight:500">Category</th>
         <th style="text-align:right;padding:6px 0;font-weight:500">Spent</th>
         <th style="text-align:left;padding:6px 0 6px 16px;font-weight:500">Recommendation</th>
       </tr></thead>
-      <tbody>${rows || '<tr><td colspan="3" style="padding:16px 0;color:#8b8fa8;text-align:center">No routed spend yet this month.</td></tr>'}</tbody>
+      <tbody>${rows || '<tr><td colspan="3" style="padding:16px 0;color:var(--muted);text-align:center">No routed spend yet this month.</td></tr>'}</tbody>
     </table>
-    <div style="margin-top:12px;font-size:11px;color:#6b6e85">Scapia = forex only · Amex Plat Travel = situational (route a planned ₹1L+ discretionary purchase here for airline-transfer redemption; milestones at ₹1.9L/₹4L yearly spend unlock Taj/MMT vouchers) · Atlas not routed · Rules: Card Rewards Optimizer/routing-rules.json</div>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted)">Scapia = forex only · Amex Plat Travel = situational (route a planned ₹1L+ discretionary purchase here for airline-transfer redemption; milestones at ₹1.9L/₹4L yearly spend unlock Taj/MMT vouchers) · Atlas not routed · Rules: Card Rewards Optimizer/routing-rules.json</div>
   `;
 }
 
@@ -2925,7 +2953,7 @@ function buildMonthView(stmt) {
     <!-- Transactions -->
     <div class="txn-card">
       <div class="txn-top">
-        <h2 style="font-size:12px;font-weight:600;color:#8b8fa8;text-transform:uppercase;letter-spacing:.6px">All Transactions</h2>
+        <h2 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px">All Transactions</h2>
         <div style="display:flex;align-items:center">
           <input class="search-box" id="search-${stmt.id}" type="text" placeholder="Search merchant…" oninput="renderTxns('${stmt.id}')">
           <button class="csv-btn" onclick="exportCSV('${stmt.id}')">⤓ CSV</button>
@@ -3152,7 +3180,7 @@ function renderTxnFooter(id, filtered) {
   tf.innerHTML = `<tr>
     <td colspan="3">TOTAL &middot; ${st.count} row${st.count!==1?'s':''}${st.creditCount?` (incl. ${st.creditCount} credit${st.creditCount!==1?'s':''})`:''}</td>
     <td style="text-align:right">${fmt(st.net)}</td>
-    <td colspan="2" style="font-weight:400;color:#8b8fa8;font-size:11px">
+    <td colspan="2" style="font-weight:400;color:var(--muted);font-size:11px">
       debits ${fmt(st.debit)}${st.credit?` &minus; credits ${fmt(st.credit)}`:''}
     </td>
   </tr>`;
@@ -3249,7 +3277,7 @@ function renderTxns(id) {
     const noteVal = effNote(t, id);
     const catOpts = allCategories().map(c => `<option value="${c}"${c===cat?' selected':''}>${c}</option>`).join('');
     return `<tr class="${isReimb?'reimb-row':''} ${isExcl?'exclude-row':''}">
-      <td style="color:#8b8fa8;white-space:nowrap">${t.date}</td>
+      <td style="color:var(--muted);white-space:nowrap">${t.date}</td>
       <td>${t.merchant}<br><span class="card-tag">${t.card||''}</span></td>
       <td><select class="cat-select" style="background:${col}22;color:${col}" onchange="setCatOverride('${id}','${cKey.replace(/'/g,"\\'")}',this.value)">${catOpts}</select></td>
       <td style="text-align:right" class="${cls}">${t.credit?'+':''}${fmt(t.amount)}</td>
@@ -3283,7 +3311,7 @@ const PERSON_BY_CARD = {
 };
 const PERSON_DEFAULT = 'Nitin';
 const PERSON_COLORS = { 'Nitin':'#5b61a8', 'Meenakshi':'#2ec4b6', 'Sunita (Mom)':'#e8a33d' };
-function personColor(p) { return PERSON_COLORS[p] || '#8b8fa8'; }
+function personColor(p) { return PERSON_COLORS[p] || 'var(--muted)'; }
 function personForCard(card) { return PERSON_BY_CARD[card] || PERSON_DEFAULT; }
 
 // Per-person totals for ONE statement. Mirrors getStats() exactly: drops
@@ -3447,13 +3475,13 @@ function buildTrendsView() {
     new Chart(document.getElementById('trend-total'), {
       type:'bar',
       data:{ labels, datasets:[{ data:totals, backgroundColor:COLORS.map(c=>c+'bb'), borderColor:COLORS, borderWidth:1, borderRadius:6 }] },
-      options:{ plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.y)}`}}}, scales:{ x:{grid:{display:false},ticks:{color:'#c8cad8'}}, y:{grid:{color:'#2a2d3e'},ticks:{color:'#8b8fa8',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}} }, animation:{duration:700} }
+      options:{ plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.y)}`}}}, scales:{ x:{grid:{display:false},ticks:{color:'#48484d'}}, y:{grid:{color:'#e9e9e6'},ticks:{color:'#66666d',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}} }, animation:{duration:700} }
     });
 
     new Chart(document.getElementById('trend-cats'), {
       type:'bar',
       data:{ labels, datasets:catDatasets },
-      options:{ plugins:{legend:{position:innerWidth<640?'bottom':'right',labels:{color:'#c8cad8',font:{size:11},boxWidth:12}}}, scales:{ x:{stacked:true,grid:{display:false},ticks:{color:'#c8cad8'}}, y:{stacked:true,grid:{color:'#2a2d3e'},ticks:{color:'#8b8fa8',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}} }, animation:{duration:700} }
+      options:{ plugins:{legend:{position:innerWidth<640?'bottom':'right',labels:{color:'#48484d',font:{size:11},boxWidth:12}}}, scales:{ x:{stacked:true,grid:{display:false},ticks:{color:'#48484d'}}, y:{stacked:true,grid:{color:'#e9e9e6'},ticks:{color:'#66666d',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}} }, animation:{duration:700} }
     });
   });
 }
@@ -3492,7 +3520,7 @@ function buildRangeView() {
     <div class="charts-row" style="margin-bottom:24px" id="range-charts"></div>
     <div class="txn-card" id="range-txns-card" style="display:none">
       <div class="txn-top">
-        <h2 style="font-size:12px;font-weight:600;color:#8b8fa8;text-transform:uppercase;letter-spacing:.6px">Transactions</h2>
+        <h2 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px">Transactions</h2>
         <div style="display:flex;gap:8px;align-items:center">
           <input id="range-search" class="search-box" placeholder="Search…" oninput="renderRangeTxns()" style="width:180px">
         </div>
@@ -3502,7 +3530,7 @@ function buildRangeView() {
         <th>Date</th><th>Merchant</th><th>Category</th><th style="text-align:right">Amount</th><th>Notes</th><th></th>
       </tr></thead>
       <tbody id="range-tbody"></tbody></table>
-      <div id="range-nores" style="display:none;text-align:center;padding:30px;color:#8b8fa8;font-size:13px">No transactions found.</div>
+      <div id="range-nores" style="display:none;text-align:center;padding:30px;color:var(--muted);font-size:13px">No transactions found.</div>
     </div>`;
 
   applyRange();
@@ -3574,13 +3602,13 @@ function applyRange() {
   requestAnimationFrame(() => {
     new Chart(document.getElementById('range-donut'), {
       type:'doughnut',
-      data:{ labels:cats.map(c=>c[0]), datasets:[{ data:cats.map(c=>c[1]), backgroundColor:cats.map(c=>catColor(c[0])), borderWidth:2, borderColor:'#1a1d2e', hoverOffset:6 }] },
+      data:{ labels:cats.map(c=>c[0]), datasets:[{ data:cats.map(c=>c[1]), backgroundColor:cats.map(c=>catColor(c[0])), borderWidth:2, borderColor:'#ffffff', hoverOffset:6 }] },
       options:{ cutout:'72%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmt(ctx.parsed)}`}} }, animation:{duration:500} }
     });
     rangeTxnChart = new Chart(document.getElementById('range-bar'), {
       type:'bar',
       data:{ labels:cats.map(c=>c[0]), datasets:[{ data:cats.map(c=>c[1]), backgroundColor:cats.map(c=>catColor(c[0])+'bb'), borderColor:cats.map(c=>catColor(c[0])), borderWidth:1, borderRadius:4 }] },
-      options:{ indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.x)}`}}}, scales:{ x:{grid:{color:'#2a2d3e'},ticks:{color:'#8b8fa8',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}, y:{grid:{display:false},ticks:{color:'#c8cad8',font:{size:11}}} }, animation:{duration:500} }
+      options:{ indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.parsed.x)}`}}}, scales:{ x:{grid:{color:'#e9e9e6'},ticks:{color:'#66666d',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}, y:{grid:{display:false},ticks:{color:'#48484d',font:{size:11}}} }, animation:{duration:500} }
     });
   });
 
@@ -3639,7 +3667,7 @@ function renderRangeTxns() {
     const isExcl  = effExcl(t, id);
     const noteVal = effNote(t, id);
     return `<tr class="${isReimb?'reimb-row':''} ${isExcl?'exclude-row':''}">
-      <td style="color:#8b8fa8;font-size:12px;white-space:nowrap">${t.date}</td>
+      <td style="color:var(--muted);font-size:12px;white-space:nowrap">${t.date}</td>
       <td>${t.merchant}<br><span class="card-tag">${t.card||''}</span></td>
       <td><span class="cat-pill" style="background:${col}22;color:${col}">${cat}</span></td>
       <td class="${cls}" style="text-align:right">${t.credit?'+':''}${fmt(t.amount)}</td>

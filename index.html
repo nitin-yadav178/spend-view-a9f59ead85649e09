@@ -55,8 +55,10 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .view.active { display:block; }
 
 /* ── KPI row ── */
-.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
-.kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; position:relative; overflow:hidden; }
+/* ── KPI row: one card, tiles divided by hairlines (skill's KPI strip pattern) ── */
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-bottom:28px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-card); overflow:hidden; }
+.kpi { background:transparent; border:none; border-radius:0; padding:20px 22px; position:relative; overflow:hidden; }
+.kpi:not(:last-child) { border-right:1px solid var(--border); }
 .kpi .label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
 .kpi .value { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
 .kpi .sub { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -77,8 +79,10 @@ body { font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-se
 .donut-center .sm { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
 
 .legend { display:flex; flex-direction:column; gap:6px; }
-.legend-item { display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--divider); }
+.legend-item { display:flex; align-items:center; justify-content:space-between; position:relative; padding:5px 0 9px; border-bottom:1px solid var(--divider); }
 .legend-item:last-child { border-bottom:none; }
+.legend-item .share-track { position:absolute; left:0; right:0; bottom:1px; height:3px; border-radius:2px; background:var(--divider); overflow:hidden; }
+.legend-item .share-fill { height:100%; border-radius:2px; opacity:.8; }
 .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
 .legend-name { font-size:12px; color:var(--muted-2); margin-left:9px; }
 .legend-amt { font-size:12px; font-weight:600; color:var(--ink-strong); font-variant-numeric:tabular-nums; }
@@ -235,8 +239,8 @@ tr.exclude-row td:nth-child(2) { text-decoration:line-through; }
 .budget-mom { font-size:12px; color:var(--muted); }
 .budget-mom .up { color:var(--danger); font-weight:600; }
 .budget-mom .down { color:var(--success); font-weight:600; }
-.budget-bar { background:var(--border); border-radius:5px; height:8px; overflow:hidden; }
-.budget-fill { width:100%; height:8px; border-radius:5px; transform-origin:left; transform:scaleX(0); transition:transform .4s; }
+.budget-bar { height:16px; -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px); mask-image:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px); background:linear-gradient(to right, var(--fill-color,var(--accent)) 0%, var(--fill-color,var(--accent)) var(--pct,0%), var(--border-strong) var(--pct,0%), var(--border-strong) 100%); }
+.budget-fill { display:none; } /* tick bar is drawn on .budget-bar itself via CSS vars --pct/--fill-color */
 .budget-empty { font-size:12px; color:var(--muted); }
 .budget-bucket-row { margin-bottom:14px; }
 .budget-bucket-row:last-child { margin-bottom:0; }
@@ -2626,7 +2630,7 @@ function renderBudgetBuckets(stmtId) {
           <span class="budget-bucket-spent">${fmtL(spent)}${cap ? ' / ' + fmtL(cap) : ''}</span>
           ${chip}
         </div>
-        <div class="budget-bar"><div class="budget-fill" style="transform:scaleX(${cap ? Math.min(pct,100)/100 : Math.min(spent>0?10:0,100)/100}); background:${barColor}"></div></div>
+        <div class="budget-bar" style="--pct:${cap ? Math.min(pct,100) : (spent>0?10:0)}%; --fill-color:${barColor}"></div>
       </div>`;
   });
   const totSpent = BUDGET_BUCKETS.reduce((a,b) => a + (spend[b]||0), 0);
@@ -2734,7 +2738,7 @@ function renderCharts(stmt, cats, netSpend) {
   const leg = document.getElementById('legend-'+id);
   leg.innerHTML = '';
   cats.forEach(c => {
-    leg.innerHTML += `<div class="legend-item"><div style="display:flex;align-items:center"><div class="dot" style="background:${c.color}"></div><span class="legend-name">${c.name}</span></div><div style="display:flex;align-items:center"><span class="legend-amt">${fmt(c.amount)}</span><span class="legend-pct">${((c.amount/netSpend)*100).toFixed(0)}%</span></div></div>`;
+    leg.innerHTML += `<div class="legend-item"><div style="display:flex;align-items:center"><div class="dot" style="background:${c.color}"></div><span class="legend-name">${c.name}</span></div><div style="display:flex;align-items:center"><span class="legend-amt">${fmt(c.amount)}</span><span class="legend-pct">${((c.amount/netSpend)*100).toFixed(0)}%</span></div><div class="share-track"><div class="share-fill" style="width:${((c.amount/netSpend)*100).toFixed(1)}%;background:${c.color}"></div></div></div>`;
   });
 }
 
@@ -3594,7 +3598,7 @@ function applyRange() {
 
   const legendEl = document.getElementById('range-legend');
   legendEl.innerHTML = cats.map(([name,amt]) =>
-    `<div class="legend-item"><span class="dot" style="background:${catColor(name)}"></span><span class="legend-name">${name}</span><span class="legend-amt">${fmt(amt)}</span><span class="legend-pct">${total>0?Math.round(amt/total*100):0}%</span></div>`
+    `<div class="legend-item"><span class="dot" style="background:${catColor(name)}"></span><span class="legend-name">${name}</span><span class="legend-amt">${fmt(amt)}</span><span class="legend-pct">${total>0?Math.round(amt/total*100):0}%</span><div class="share-track"><div class="share-fill" style="width:${total>0?(amt/total*100).toFixed(1):0}%;background:${catColor(name)}"></div></div></div>`
   ).join('');
 
   if (rangeTxnChart) { rangeTxnChart.destroy(); rangeTxnChart = null; }

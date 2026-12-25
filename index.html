@@ -433,6 +433,7 @@ tr.reimb-full-row td { opacity:0.55; }
   <div class="view" id="view-reimb"></div>
   <div class="view" id="view-people"></div>
   <div class="view" id="view-points"></div>
+  <div class="view" id="view-cards"></div>
   <!-- month views injected by JS -->
 </div>
 
@@ -2794,6 +2795,191 @@ const ROUTING_RULES = {
   }
 };
 
+// ═══════════════════════════════════════════════
+//  CARDS — mirror of Card Rewards Optimizer/cards/*.md (transcribed, not
+//  researched). Fee/waiver/milestone figures are the issuer's own numbers as
+//  of each file's "last verified" date — re-check against the .md source
+//  before trusting a figure older than a few months.
+// ═══════════════════════════════════════════════
+const CARDS = [
+  {
+    displayName: 'HSBC TravelOne', issuer: 'HSBC', network: 'Mastercard World',
+    annualFee: 5899, feeWaiverThreshold: 800000,
+    milestones: [ { threshold: 1200000, reward: '10,000 Reward Points' } ],
+    loungeAllowance: '6 domestic + 4 international visits/yr, no spend threshold',
+    keyBenefits: [
+      '2% base, 4% on flights/OTAs/forex (50,000 pts/mo cap)',
+      'Reward Points transfer ~1:1 to airline/hotel partners; Accor ALL is the standout (~₹2/point)',
+      '3.5%+GST forex markup — the 0% bank-wide promo ended 31 Oct 2026, back to standard rate'
+    ],
+    lastVerified: '2026-12-21', kbFile: 'Projects/Card Rewards Optimizer/cards/hsbc-travelone.md'
+  },
+  {
+    displayName: 'HSBC Live+', issuer: 'HSBC', network: 'Visa Infinite',
+    annualFee: 1179, feeWaiverThreshold: 200000,
+    milestones: [], // monthly cashback cap, not an annual milestone ladder
+    loungeAllowance: '2 domestic (max 1 per 6mo) + 1 international visit/yr',
+    keyBenefits: [
+      '10% cashback on dining/food delivery/grocery/shopping/utilities, capped ₹1,200/mo (shared cap)',
+      '1.5% base on most other domestic spend; 0% + no cashback on international spend',
+      '₹250 cashback/quarter on contactless fuel spend ≥₹10,000/quarter (tap only, offer runs through 31 Dec 2026)'
+    ],
+    lastVerified: '2026-12-21', kbFile: 'Projects/Card Rewards Optimizer/cards/hsbc-live-plus.md'
+  },
+  {
+    displayName: 'Axis Atlas', issuer: 'Axis Bank', network: 'Visa Infinite',
+    annualFee: 5900, feeWaiverThreshold: null,
+    milestones: [
+      { threshold: 300000, reward: '2,500 EDGE Miles' },
+      { threshold: 750000, reward: '+2,500 EDGE Miles (total 5,000)' },
+      { threshold: 1500000, reward: '+5,000 EDGE Miles (total 10,000 — annual max)' }
+    ],
+    // Axis excludes Fuel/Rent/Utilities/Telecom/Insurance/Wallet/Government/
+    // Gold&Jewellery (+tolls, bank-wide since Aug 2026) from milestone-spend.
+    // This dashboard's category taxonomy only separately tracks Fuel as
+    // 'Petrol' and government/tax payments as 'Taxes' — Rent/Utilities/
+    // Telecom/Insurance/Wallet/Gold have no distinct category here, so they
+    // can't be subtracted until the categorization rules add them.
+    milestoneCategoryExclusions: ['Petrol', 'Taxes'],
+    loungeAllowance: '8–18 domestic / 4–12 international visits/yr (tier-based: Silver/Gold/Platinum)',
+    keyBenefits: [
+      '5x EDGE Miles on Travel Edge/direct airline/hotel bookings (₹2L/mo cap), 2x elsewhere',
+      'No spend-based fee waiver — ₹5,900/yr every year (confirmed rising to ₹11,800 from 1 Jul 2027)',
+      'EDGE Miles transfer to ~25 airline/hotel partners — ratios devalue 1 Jan 2027, transfer any balance before 31 Dec 2026',
+      'Closed to new applicants since 1 Sep 2025 — legacy hold-and-use card for existing holders only'
+    ],
+    lastVerified: '2026-12-21', kbFile: 'Projects/Card Rewards Optimizer/cards/axis-atlas.md'
+  },
+  {
+    displayName: 'Amex Platinum Travel', issuer: 'American Express', network: 'Amex',
+    annualFee: 5900, feeWaiverThreshold: null,
+    // The ₹1.9L tier was removed in the 10 Sep 2026 revision — do not re-add it.
+    milestones: [
+      { threshold: 400000, reward: '10,000 Membership Rewards points' },
+      { threshold: 700000, reward: '₹20,000 Taj Experiences e-Gift Card' }
+    ],
+    loungeAllowance: '8 domestic visits/yr (2/quarter, spend-conditional ≥₹1L preceding-quarter spend from Oct 2026); no international lounge',
+    keyBenefits: [
+      'Membership Rewards points transfer to ~7 airline/hotel partners — best redemption lever on this card',
+      'No spend-based fee waiver — ~₹5,900/yr every year',
+      'MR points pooling across Amex cards ended 15 Nov 2026 — each card now has its own balance',
+      '3.5% forex markup — on the high side for a travel card'
+    ],
+    lastVerified: '2026-11-23', kbFile: 'Projects/Card Rewards Optimizer/cards/amex-platinum-travel.md'
+  },
+  {
+    displayName: 'Scapia', issuer: 'Federal Bank (Scapia)', network: 'Visa + RuPay',
+    annualFee: 0, feeWaiverThreshold: null,
+    milestones: [], // rolling monthly lounge-unlock gate, not an annual milestone ladder
+    loungeAllowance: 'Unlimited domestic lounges, gated by ≥₹20,000/mo combined Visa+RuPay spend',
+    keyBenefits: [
+      'Lifetime free — ₹0 joining and annual fee, no waiver needed',
+      '0% forex markup — best in the portfolio for international spend',
+      '20% Scapia Coins on in-app travel bookings (~4% value), 10% on other spend (~2%)',
+      'No cash-out — coins only redeemable for travel inside the Scapia app'
+    ],
+    lastVerified: '2026-11-30', kbFile: 'Projects/Card Rewards Optimizer/cards/scapia-federal.md'
+  },
+  {
+    displayName: 'Google Pay Flex', issuer: 'Axis Bank (Google Pay)', network: 'RuPay',
+    annualFee: 0, feeWaiverThreshold: null,
+    milestones: [], // monthly cycle cap (16th-15th), not annual milestones
+    loungeAllowance: 'None',
+    keyBenefits: [
+      'Lifetime free — 1.6%/3.2% cashback (Google One member) once ₹15,000 crossed in the cycle',
+      '+₹450 on ₹3k bills/recharges/OTT, +₹250 on ₹5k UPI food/grocery (Google One members only, per cycle)',
+      'Hard cap ₹1,500 stars/cycle — sweet spot is ₹15k–25k/month',
+      'Promotional rate runs 16 Oct 2026 → 15 Oct 2027 only; baseline before that was 0.4–0.8%'
+    ],
+    lastVerified: '2026-12-17', kbFile: 'Projects/Card Rewards Optimizer/cards/google-pay-flex.md'
+  }
+];
+
+// Add-on cardholder spend folds into the parent card's milestone/fee totals —
+// issuers count add-on spend toward the primary cardholder's thresholds.
+const CARD_ADDON_PARENT = {
+  'Sunita Yadav (Add-on)': 'HSBC TravelOne',
+  'Axis Atlas (Meenakshi)': 'Axis Atlas'
+};
+
+// Sums real (non-credit, non-excluded) spend attributed to cardName across
+// STATEMENTS from fromStmtId to toStmtId inclusive, folding add-on spend into
+// its parent card. Optional excludeCats drops categories the card's own .md
+// excludes from milestone-spend calculation (see CARDS comments above).
+function cardSpend(cardName, fromStmtId, toStmtId, excludeCats) {
+  const ids = STATEMENTS.map(s => s.id);
+  const fromIdx = ids.indexOf(fromStmtId), toIdx = ids.indexOf(toStmtId);
+  let total = 0;
+  STATEMENTS.forEach((stmt, idx) => {
+    if (idx < fromIdx || idx > toIdx) return;
+    stmt.txns.forEach(t => {
+      if (t.credit) return;
+      if (effExcl(t, stmt.id)) return;
+      const effCard = CARD_ADDON_PARENT[t.card] || t.card;
+      if (effCard !== cardName) return;
+      if (excludeCats && excludeCats.includes(effCat(t, stmt.id))) return;
+      total += t.amount;
+    });
+  });
+  return total;
+}
+
+function renderCardsView() {
+  const ids = STATEMENTS.map(s => s.id);
+  if (!ids.length) { document.getElementById('view-cards').innerHTML = ''; return; }
+  const fromId = ids[0], toId = ids[ids.length - 1]; // shortcut: Mar-Dec 2026 loaded data as a stand-in for calendar-year 2026, not a true card-anniversary year — a future upgrade would add per-card anniversaryMonth + openingSpend.
+  const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const progressBar = (spent, threshold) => {
+    const pct = Math.min(100, Math.round(spent / threshold * 100));
+    const remaining = Math.max(0, threshold - spent);
+    const barColor = pct >= 100 ? '#06d6a0' : (pct >= 70 ? '#ffa62b' : '#4ea8de');
+    return `<div style="margin:4px 0 10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
+        <span>${fmtL(spent)} / ${fmtL(threshold)}</span>
+        <span>${pct >= 100 ? 'reached' : fmt(remaining) + ' to go'}</span>
+      </div>
+      <div style="height:6px;background:#efefec;border-radius:3px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${barColor}"></div>
+      </div>
+    </div>`;
+  };
+  const tiles = CARDS.map(c => {
+    const spend = cardSpend(c.displayName, fromId, toId);
+    const feeLine = c.annualFee === 0 ? 'Lifetime free'
+      : c.feeWaiverThreshold ? `${fmt(c.annualFee)}/yr · waived above ${fmtL(c.feeWaiverThreshold)}`
+      : `${fmt(c.annualFee)}/yr · no spend waiver`;
+    const waiverBar = c.feeWaiverThreshold
+      ? `<div style="font-size:12px;color:var(--muted);margin-top:8px">Fee-waiver progress</div>${progressBar(spend, c.feeWaiverThreshold)}` : '';
+    const milestoneSpend = c.milestoneCategoryExclusions ? cardSpend(c.displayName, fromId, toId, c.milestoneCategoryExclusions) : spend;
+    const milestoneBars = (c.milestones || []).map(m =>
+      `<div style="font-size:12px;color:var(--ink-strong);margin-top:6px">${e(m.reward)}</div>${progressBar(milestoneSpend, m.threshold)}`
+    ).join('');
+    // No card's native reward currency (EDGE Miles / HSBC Reward Points / MR
+    // points / Scapia Coins / stars) matches a program tracked in POINTS
+    // (Qatar Avios, EazyDiner, Cathay, ALL Accor are transfer-target
+    // programs, not card-native balances) — so this is expected to show '—'.
+    const pointsMatch = POINTS.find(p => p.program.toLowerCase().includes(c.displayName.toLowerCase()));
+    const pointsLine = pointsMatch ? `${pointsMatch.balance.toLocaleString('en-IN')} (${e(pointsMatch.program)})` : '—';
+    const benefits = c.keyBenefits.map(b => `<li>${e(b)}</li>`).join('');
+    return `<div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">
+        <h2 style="margin:0">${e(c.displayName)}</h2>
+        <span style="font-size:12px;color:var(--muted)">${e(c.network)}</span>
+      </div>
+      <div class="card-sub">${e(feeLine)}</div>
+      ${waiverBar}
+      ${milestoneBars}
+      <div style="font-size:12px;color:var(--muted);margin-top:10px">Lounge: ${e(c.loungeAllowance)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Points balance: ${pointsLine}</div>
+      <ul style="margin:10px 0 0 18px;padding:0;font-size:13px;color:var(--ink-strong)">${benefits}</ul>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)">Last verified ${e(c.lastVerified)} · source: Card Rewards Optimizer</div>
+    </div>`;
+  }).join('');
+  document.getElementById('view-cards').innerHTML = `
+    <div class="card-sub" style="margin-bottom:12px">Tracked from Mar 2026 — earlier spend is not in this dashboard, so annual progress may be understated.</div>
+    ${tiles}`;
+}
+
 // Sum MTD spend (this month, excludes + reimbursables stripped) across all
 // categories listed in a shared-cap's scope. Used to decide how much Live+
 // headroom is left: ₹12k − already-spent-on-Live+-in-those-cats.
@@ -2876,7 +3062,7 @@ function renderRouting(stmtId) {
       </tr></thead>
       <tbody>${rows || '<tr><td colspan="3" style="padding:16px 0;color:var(--muted);text-align:center">No routed spend yet this month.</td></tr>'}</tbody>
     </table>
-    <div style="margin-top:12px;font-size:11px;color:var(--muted)">Scapia = forex only · Amex Plat Travel = situational (route a planned ₹1L+ discretionary purchase here for airline-transfer redemption; milestones at ₹1.9L/₹4L yearly spend unlock Taj/MMT vouchers) · Atlas not routed · Rules: Card Rewards Optimizer/routing-rules.json</div>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted)">Scapia = forex only · Amex Plat Travel = situational (route a planned ₹1L+ discretionary purchase here for airline-transfer redemption; milestones at ₹4L = 10,000 MR, ₹7L = ₹20,000 Taj voucher — the old ₹1.9L tier was removed Sep 2026) · Atlas not routed · Rules: Card Rewards Optimizer/routing-rules.json</div>
   `;
 }
 
@@ -3764,8 +3950,9 @@ function showView(id) {
   if (id === 'reimb') renderReimbView();
   if (id === 'people') renderPeopleView();
   if (id === 'points') renderPointsView();
+  if (id === 'cards') renderCardsView();
 
-  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people' || id === 'points') {
+  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people' || id === 'points' || id === 'cards') {
     document.getElementById('headerMeta').innerHTML = `<div>${STATEMENTS.length} month${STATEMENTS.length>1?'s':''} loaded</div>`;
   } else {
     const stmt = STATEMENTS.find(s=>s.id===id);
@@ -3804,6 +3991,13 @@ function buildTabs() {
   pointsTab.textContent = '\u2B50 Points';
   pointsTab.onclick = () => showView('points');
   bar.appendChild(pointsTab);
+
+  const cardsTab = document.createElement('div');
+  cardsTab.className = 'tab trends' + (activeView==='cards'?' active':'');
+  cardsTab.id = 'tab-cards';
+  cardsTab.textContent = '\u{1F4B3} Cards';
+  cardsTab.onclick = () => showView('cards');
+  bar.appendChild(cardsTab);
 
   const reimbTab = document.createElement('div');
   reimbTab.className = 'tab reimb' + (activeView==='reimb'?' active':'');

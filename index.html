@@ -2962,10 +2962,7 @@ function renderCardsView() {
     const pointsLine = pointsMatch ? `${pointsMatch.balance.toLocaleString('en-IN')} (${e(pointsMatch.program)})` : '—';
     const benefits = c.keyBenefits.map(b => `<li>${e(b)}</li>`).join('');
     return `<div class="card" style="margin-bottom:16px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">
-        <h2 style="margin:0">${e(c.displayName)}</h2>
-        <span style="font-size:12px;color:var(--muted)">${e(c.network)}</span>
-      </div>
+      <h2>${e(c.displayName)}<span style="float:right;text-transform:none;letter-spacing:0">${e(c.network)}</span></h2>
       <div class="card-sub">${e(feeLine)}</div>
       ${waiverBar}
       ${milestoneBars}

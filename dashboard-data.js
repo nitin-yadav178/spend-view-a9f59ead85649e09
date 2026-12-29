@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════
-//  SHARED TRANSACTION DATA — loaded by both credit-card-dashboard.html
-//  and dashboard-v2.html. Single source of truth: edit here only.
+//  SHARED TRANSACTION DATA — loaded by dashboard-v2.html.
+//  Single source of truth: edit here only.
 // ═══════════════════════════════════════════════
 const STATEMENTS = [
   {

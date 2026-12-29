@@ -409,6 +409,36 @@ tr.reimb-full-row td { opacity:0.55; }
 .stack-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:11px; color:var(--muted); }
 .stack-legend span.k { display:inline-flex; align-items:center; gap:6px; }
 .stack-legend i { width:9px; height:9px; border-radius:2px; display:inline-block; }
+
+/* CRED-style Dues deck */
+.dues-panel { background:#15151a; border-radius:20px; padding:28px 24px 36px; color:#fff; }
+.dues-head { font-size:11px; font-weight:600; color:#9a9aa5; text-transform:uppercase; letter-spacing:1.5px; }
+.dues-total { font-size:40px; font-weight:700; margin-top:8px; letter-spacing:-0.5px; }
+.dues-total .paise { font-size:20px; font-weight:500; color:#9a9aa5; }
+.dues-empty { text-align:center; color:var(--muted); padding:40px; font-size:13px; border:1px dashed var(--border); border-radius:8px; margin-top:8px; }
+.dues-deck { position:relative; margin-top:28px; }
+.due-card {
+  position:relative; border-radius:16px; padding:18px 20px; color:#fff;
+  box-shadow:0 10px 24px rgb(0 0 0 / .35); cursor:pointer; transition:transform .2s, margin-top .2s;
+  overflow:hidden;
+}
+.due-card + .due-card { margin-top:-86px; }
+.due-card.front { margin-top:10px; }
+.due-card .chip { width:30px; height:22px; border-radius:5px; margin-bottom:14px;
+  background:linear-gradient(135deg,#d9d9d9,#a0a0a0,#e8e8e8); }
+.due-card .bank { font-size:13px; font-weight:600; letter-spacing:.3px; }
+.due-card .last4 { font-size:12px; color:rgba(255,255,255,.65); margin-top:2px; }
+.due-card .amt { font-size:26px; font-weight:700; margin-top:14px; }
+.due-card .meta-row { display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px; }
+.due-card .due-label { font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:rgba(255,255,255,.7); }
+.due-card .min-due { font-size:11px; color:rgba(255,255,255,.6); margin-top:4px; }
+.due-card .bill-gen { font-size:10px; color:rgba(255,255,255,.45); margin-top:10px; }
+.days-pill { font-size:10px; font-weight:600; padding:4px 10px; border-radius:12px; white-space:nowrap; }
+.due-paid-strip {
+  display:flex; justify-content:space-between; align-items:center; background:rgba(6,214,160,.12);
+  border:1px solid rgba(6,214,160,.3); color:#06d6a0; border-radius:10px; padding:9px 14px;
+  font-size:12px; margin-top:8px;
+}
 </style>
 </head>
 <body>
@@ -428,18 +458,20 @@ tr.reimb-full-row td { opacity:0.55; }
 <div class="tab-bar" id="tabBar"></div>
 
 <div class="container">
-  <div class="view active" id="view-trends"></div>
+  <div class="view" id="view-trends"></div>
   <div class="view" id="view-range"></div>
   <div class="view" id="view-reimb"></div>
   <div class="view" id="view-people"></div>
   <div class="view" id="view-points"></div>
   <div class="view" id="view-cards"></div>
+  <div class="view active" id="view-dues"></div>
   <!-- month views injected by JS -->
 </div>
 
 <!-- Transaction data lives in dashboard-data.js (shared with dashboard-v2.html);
      load it before the inline script below that reads STATEMENTS. -->
 <script src="dashboard-data.js"></script>
+<script src="card-dues.js"></script>
 <script>
 // ═══════════════════════════════════════════════
 //  DATA — one object per CALENDAR month (actual spend dates, not
@@ -1389,6 +1421,87 @@ function renderCardsView() {
     ${tiles}`;
 }
 
+// CRED-style "Dues" deck — standalone v1, keyed only on card-dues.js (no
+// link to STATEMENTS/txns). shortcut: no last4 -> dashboard card-label map,
+// so a due can't be clicked through to its underlying spend yet — plug that
+// in here once that map exists.
+const ISSUER_GRADIENTS = {
+  'HSBC Bank': 'linear-gradient(135deg,#6b0f1a,#1a0c0c)',
+  'Axis Bank': 'linear-gradient(135deg,#7a1f3d,#2b0f1f)',
+  'ICICI Bank': 'linear-gradient(135deg,#b5591a,#3a1a05)',
+  'AMEX': 'linear-gradient(135deg,#1f6f6f,#0d2b2b)',
+  'SBI': 'linear-gradient(135deg,#1d4e7a,#0c1c2e)',
+  'Federal Bank': 'linear-gradient(135deg,#2a5c3a,#0f1f14)',
+};
+function duesIssuerGradient(bank) { return ISSUER_GRADIENTS[bank] || 'linear-gradient(135deg,#3a3a42,#17171a)'; }
+
+function daysLeftPill(dueDateIso) {
+  const days = Math.ceil((new Date(dueDateIso + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+  let bg, label;
+  if (days <= 1) { bg = 'rgba(210,63,69,.85)'; label = days < 0 ? 'OVERDUE' : (days === 0 ? 'DUE TODAY' : '1 DAY LEFT'); }
+  else if (days <= 3) { bg = '#ffa62b'; label = `${days} DAYS LEFT`; }
+  else { bg = '#4ea8de'; label = `${days} DAYS LEFT`; }
+  return `<span class="days-pill" style="background:${bg};color:#fff">${label}</span>`;
+}
+
+function renderDuesView() {
+  const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const target = document.getElementById('view-dues');
+  const dues = (typeof DUES !== 'undefined' && Array.isArray(DUES)) ? DUES : [];
+  if (!dues.length) {
+    target.innerHTML = `<div class="dues-empty">No dues data yet — run cred_dues_sync.py</div>`;
+    return;
+  }
+  const fmtDue = iso => { const d = new Date(iso + 'T00:00:00'); return `${d.getDate()} ${d.toLocaleString('en-US',{month:'short'}).toUpperCase()}`; };
+  const fmtGen = iso => { const d = new Date(iso + 'T00:00:00'); return `${d.getDate()} ${d.toLocaleString('en-US',{month:'short'})} ${d.getFullYear()}`; };
+
+  const unpaid = dues.filter(d => !d.paid);
+  const paid = dues.filter(d => d.paid);
+  const totalDue = unpaid.reduce((s, d) => s + d.totalDue, 0);
+  const rupees = Math.floor(totalDue), paise = Math.round((totalDue - rupees) * 100);
+
+  const cards = unpaid.map((d, i) => `
+    <div class="due-card${i === 0 ? ' front' : ''}" style="background:${duesIssuerGradient(d.bank)};z-index:${unpaid.length - i}">
+      <div class="chip"></div>
+      <div class="bank">${e(d.bank)}</div>
+      <div class="last4">•••• ${e(d.last4)}</div>
+      <div class="meta-row">
+        <div>
+          <div class="amt">${fmt(d.totalDue)}</div>
+          <div class="min-due">Min due ${fmt(d.minDue)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="due-label">Due on ${fmtDue(d.dueDate)}</div>
+          <div style="margin-top:6px">${daysLeftPill(d.dueDate)}</div>
+        </div>
+      </div>
+      <div class="bill-gen">Bill generated ${fmtGen(d.billDate)}${d.paidAmount ? ` · ₹${fmt(d.paidAmount)} paid so far` : ''}</div>
+    </div>`).join('');
+
+  const paidStrips = paid.map(d => `
+    <div class="due-paid-strip">
+      <span>${e(d.bank)} •••• ${e(d.last4)} — ${fmt(d.totalDue)} paid on ${d.paidDate ? fmtGen(d.paidDate) : '—'}</span>
+      <span>✓ Paid</span>
+    </div>`).join('');
+
+  target.innerHTML = `
+    <div class="dues-panel">
+      <div class="dues-head">Statement due for ${unpaid.length} card${unpaid.length === 1 ? '' : 's'}</div>
+      <div class="dues-total">₹${rupees.toLocaleString('en-IN')}<span class="paise">.${String(paise).padStart(2,'0')}</span></div>
+      ${unpaid.length ? `<div class="dues-deck">${cards}</div>` : '<div style="margin-top:16px;color:#9a9aa5;font-size:13px">All caught up — no dues pending.</div>'}
+    </div>
+    ${paidStrips}
+  `;
+  target.querySelectorAll('.due-card').forEach(card => {
+    card.addEventListener('click', () => {
+      target.querySelectorAll('.due-card').forEach(c => c.style.zIndex = 1);
+      card.style.zIndex = 999;
+      card.style.transform = 'translateY(-6px)';
+      setTimeout(() => { card.style.transform = ''; }, 200);
+    });
+  });
+}
+
 // Sum MTD spend (this month, excludes + reimbursables stripped) across all
 // categories listed in a shared-cap's scope. Used to decide how much Live+
 // headroom is left: ₹12k − already-spent-on-Live+-in-those-cats.
@@ -2319,6 +2432,33 @@ const POINTS = [
   "as_of": "2026-11-27",
   "source": "email",
   "note": "expiry approx (email date + N months); Explorer renews 2027-01-03"
+ },
+ {
+  "program": "Miles & More",
+  "balance": 37500,
+  "expiry": null,
+  "tier": null,
+  "as_of": "2026-12-26",
+  "source": "manual",
+  "note": ""
+ },
+ {
+  "program": "HSBC Travel One",
+  "balance": 125000,
+  "expiry": null,
+  "tier": null,
+  "as_of": "2026-12-26",
+  "source": "manual",
+  "note": ""
+ },
+ {
+  "program": "Marriott Bonvoy",
+  "balance": 37000,
+  "expiry": null,
+  "tier": null,
+  "as_of": "2026-12-26",
+  "source": "manual",
+  "note": ""
  }
 ];
 // POINTS-DATA-END
@@ -2347,7 +2487,7 @@ function renderPointsView() {
 // ═══════════════════════════════════════════════
 //  TABS
 // ═══════════════════════════════════════════════
-let activeView = 'trends';
+let activeView = 'dues';
 
 function showView(id) {
   activeView = id;
@@ -2360,8 +2500,9 @@ function showView(id) {
   if (id === 'people') renderPeopleView();
   if (id === 'points') renderPointsView();
   if (id === 'cards') renderCardsView();
+  if (id === 'dues') renderDuesView();
 
-  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people' || id === 'points' || id === 'cards') {
+  if (id === 'trends' || id === 'range' || id === 'reimb' || id === 'people' || id === 'points' || id === 'cards' || id === 'dues') {
     document.getElementById('headerMeta').innerHTML = `<div>${STATEMENTS.length} month${STATEMENTS.length>1?'s':''} loaded</div>`;
   } else {
     const stmt = STATEMENTS.find(s=>s.id===id);
@@ -2372,6 +2513,13 @@ function showView(id) {
 
 function buildTabs() {
   const bar = document.getElementById('tabBar');
+
+  const duesTab = document.createElement('div');
+  duesTab.className = 'tab trends' + (activeView==='dues'?' active':'');
+  duesTab.id = 'tab-dues';
+  duesTab.textContent = '\u{1F4B0} Dues';
+  duesTab.onclick = () => showView('dues');
+  bar.appendChild(duesTab);
 
   const trendsTab = document.createElement('div');
   trendsTab.className = 'tab trends' + (activeView==='trends'?' active':'');
@@ -2436,7 +2584,7 @@ buildTabs();
 buildTrendsView();
 buildRangeView();
 STATEMENTS.forEach(buildMonthView);
-showView(STATEMENTS.length ? STATEMENTS[STATEMENTS.length-1].id : 'trends');
+showView('dues');
 
 pullCloudState().then(() => {
   STATEMENTS.forEach(s => updateMonthView(s.id, activeTopCard[s.id] || 'All'));

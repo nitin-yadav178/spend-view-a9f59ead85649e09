@@ -469,6 +469,26 @@ body.has-bulk .toast{bottom:calc(220px + env(safe-area-inset-bottom))}
 /* Real card proportions: ISO/IEC 7810 ID-1 is 85.6x54mm = 1.586:1. */
 .due-card{position:relative;flex:0 0 302px;aspect-ratio:1.586;scroll-snap-align:start;border-radius:14px;padding:15px 17px;box-shadow:0 8px 20px rgb(0 0 0/.4);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
 .due-card::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 6%,rgba(255,255,255,.14),transparent 58%);pointer-events:none}
+.due-card .brand-row{display:flex;align-items:center;gap:8px}
+.due-card .bglyph{flex:0 0 auto;width:17px;height:17px;display:block;border-radius:2px}
+.due-card .bglyph.hsbc{background:#fff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:none;position:relative}
+.due-card .bglyph.hsbc::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#db0011 0 32%,transparent 32% 68%,#db0011 68%)}
+.due-card .bglyph.axis{background:conic-gradient(from 45deg,#97144d 0 25%,#b51a5c 25% 50%,#97144d 50% 75%,#b51a5c 75%);border-radius:3px}
+.due-card .bglyph.icici{background:linear-gradient(180deg,#f47216 0 50%,#ae2b721a 50%),#b02a37;border-radius:3px}
+.due-card .bglyph.amex{background:#2e6ea6;border-radius:2px;position:relative}
+.due-card .bglyph.amex::after{content:'';position:absolute;left:2px;right:2px;top:5px;height:2px;background:#fff;box-shadow:0 4px 0 #fff}
+.due-card .bglyph.sbi{background:radial-gradient(circle at 50% 50%,transparent 0 34%,#1b4f8a 35%);border-radius:50%}
+.due-card .bglyph.federal{background:linear-gradient(135deg,#f5a623 0 50%,#1a6b4a 50%);border-radius:50%}
+.due-card .bglyph.gpay{background:conic-gradient(#4285f4 0 25%,#ea4335 25% 50%,#fbbc04 50% 75%,#34a853 75%);border-radius:50%}
+.due-card .netrow{margin-top:4px;height:12px;display:flex;align-items:center}
+.due-card .netmk{font-size:9.5px;font-weight:800;letter-spacing:1.4px;opacity:.9;font-style:italic}
+.due-card .netmk.rupay{font-style:normal;letter-spacing:.3px;display:inline-flex;align-items:center;gap:3px}
+.due-card .netmk.rupay i{width:11px;height:7px;border-radius:1px;background:linear-gradient(90deg,#f58220 0 50%,#097c3f 50%)}
+.due-card .netmk.mc{display:inline-flex;align-items:center}
+.due-card .netmk.mc i{width:12px;height:12px;border-radius:50%;display:block}
+.due-card .netmk.mc i:first-child{background:#eb001b}
+.due-card .netmk.mc i:last-child{background:#f79e1b;margin-left:-5px;opacity:.92}
+.due-card .netmk.plain{font-style:normal;font-weight:600;letter-spacing:.6px;opacity:.6}
 .due-card .motif{position:absolute;inset:0;pointer-events:none;z-index:0}
 .due-card.face-dark{color:#fff}
 .due-card.face-light{color:#14161a}
@@ -485,7 +505,6 @@ body.has-bulk .toast{bottom:calc(220px + env(safe-area-inset-bottom))}
 .due-card .c-mid,.due-card .c-bot{position:relative;z-index:1}
 .due-card .c-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .due-card .last4{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:1.6px}
-.due-card .netmark{font-size:8.5px;letter-spacing:.6px;opacity:.6;margin-top:3px;text-transform:uppercase}
 .due-card .c-right{text-align:right}
 .due-card .due-label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;opacity:.72}
 .days-pill,.st-pill{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;margin-top:5px}
@@ -1688,32 +1707,32 @@ const DUES_CARD_FACES={
   // motif = a per-card decorative layer (CSS gradients only, no issuer logos or
   // artwork). Each one echoes the real card's recognisable design cue: a tint
   // sweep, a brand-colour band, a curve. Never the bank/network mark itself.
-  '0262':{product:'TravelOne', net:'Mastercard World', style:'dark', accent:'#db0011',
+  '0262':{product:'TravelOne', net:'Mastercard World', mark:'mc', brand:'hsbc', style:'dark', accent:'#db0011',
     bg:'linear-gradient(118deg,#0b0c0e 0%,#17191c 46%,#26292e 100%)',
     motif:'linear-gradient(118deg,transparent 76%,rgba(219,0,17,.85) 76%,rgba(219,0,17,.85) 80%,transparent 80%),radial-gradient(55% 110% at 112% 46%,rgba(219,0,17,.22),transparent 62%)'},
-  '5519':{product:'Live+', net:'Visa Infinite', style:'light', accent:'#db0011',
+  '5519':{product:'Live+', net:'Visa Infinite', mark:'visa', brand:'hsbc', style:'light', accent:'#db0011',
     bg:'linear-gradient(118deg,#fbfbfc 0%,#e9ecf0 52%,#ccd2da 100%)',
     motif:'linear-gradient(104deg,transparent 56%,rgba(219,0,17,.82) 56%,rgba(219,0,17,.82) 62%,rgba(0,74,145,.78) 62%,rgba(0,74,145,.78) 69%,transparent 69%)'},
-  '1512':{product:'Neo', net:'RuPay', style:'dark', accent:'#ff5fa2',
+  '1512':{product:'Neo', net:'RuPay', mark:'rupay', brand:'axis', style:'dark', accent:'#ff5fa2',
     bg:'linear-gradient(118deg,#23060f 0%,#6d0f2c 54%,#c2185b 100%)',
     motif:'radial-gradient(75% 130% at 100% 0%,rgba(255,95,162,.4),transparent 58%),linear-gradient(118deg,transparent 72%,rgba(255,255,255,.16) 72%,rgba(255,255,255,.16) 76%,transparent 76%)'},
-  '2144':{product:'Atlas', net:'Visa Signature', style:'dark', accent:'#7fd4e3',
+  '2144':{product:'Atlas', net:'Visa Signature', mark:'visa', brand:'axis', style:'dark', accent:'#7fd4e3',
     bg:'linear-gradient(118deg,#07161f 0%,#103647 54%,#1d6c80 100%)',
     motif:'repeating-linear-gradient(118deg,transparent 0 16px,rgba(127,212,227,.09) 16px 17px),radial-gradient(70% 110% at 96% 8%,rgba(127,212,227,.3),transparent 60%)'},
-  '6409':{product:'Google Pay Flex', net:'RuPay', style:'light', accent:'#5f6368',
+  '6409':{product:'Google Pay Flex', net:'RuPay', mark:'rupay', brand:'gpay', style:'light', accent:'#5f6368',
     bg:'linear-gradient(118deg,#ffffff 0%,#f7f8fa 100%)',
     motif:'linear-gradient(90deg,#4285f4 0 25%,#ea4335 25% 50%,#fbbc04 50% 75%,#34a853 75% 100%)',
     motifPos:'bottom left/100% 4px no-repeat'},
-  '5016':{product:'Amazon Pay', net:'Visa', style:'dark', accent:'#ff9900',
+  '5016':{product:'Amazon Pay', net:'Visa', mark:'visa', brand:'icici', style:'dark', accent:'#ff9900',
     bg:'linear-gradient(118deg,#060606 0%,#121212 58%,#1d1d1d 100%)',
     motif:'radial-gradient(120% 40% at 50% 132%,transparent 0 76%,rgba(255,153,0,.9) 76% 82%,transparent 83%),radial-gradient(60% 100% at 100% 0%,rgba(255,153,0,.18),transparent 60%)'},
-  '2007':{product:'Platinum Travel', net:'Amex', style:'light', accent:'#2e6ea6',
+  '2007':{product:'Platinum Travel', net:'Amex', mark:'amex', brand:'amex', style:'light', accent:'#2e6ea6',
     bg:'linear-gradient(118deg,#d7dade 0%,#f0f2f4 42%,#b3b9c1 100%)',
     motif:'repeating-linear-gradient(118deg,transparent 0 13px,rgba(255,255,255,.4) 13px 15px,transparent 15px 28px),linear-gradient(118deg,transparent 80%,rgba(46,110,166,.42) 80%,rgba(46,110,166,.42) 84%,transparent 84%)'},
-  '3263':{product:'PULSE', net:'Visa', style:'dark', accent:'#5ac8fa',
+  '3263':{product:'PULSE', net:'Visa', mark:'visa', brand:'sbi', style:'dark', accent:'#5ac8fa',
     bg:'linear-gradient(118deg,#0b0f14 0%,#17222e 56%,#293a4c 100%)',
     motif:'linear-gradient(transparent 0 70%,rgba(90,200,250,.42) 70% 71%,transparent 71%),radial-gradient(60% 110% at 96% 6%,rgba(90,200,250,.26),transparent 62%)'},
-  '6536':{product:'Scapia', net:'Visa', style:'dark', accent:'#2ee6a8',
+  '6536':{product:'Scapia', net:'Visa', mark:'visa', brand:'federal', style:'dark', accent:'#2ee6a8',
     bg:'linear-gradient(118deg,#071410 0%,#103425 56%,#17694a 100%)',
     motif:'radial-gradient(80% 130% at 4% 100%,rgba(46,230,168,.3),transparent 58%),linear-gradient(118deg,transparent 78%,rgba(46,230,168,.42) 78%,rgba(46,230,168,.42) 81%,transparent 81%)'},
 };
@@ -1723,6 +1742,30 @@ const DUES_ISSUER_GRADIENTS={
   'ICICI Bank':'linear-gradient(135deg,#b5591a,#3a1a05)','AMEX':'linear-gradient(135deg,#1f6f6f,#0d2b2b)',
   'SBI':'linear-gradient(135deg,#1d4e7a,#0c1c2e)','Federal Bank':'linear-gradient(135deg,#2a5c3a,#0f1f14)',
 };
+
+/* Brand glyph + network mark: drawn as CSS geometry, not vendored logo files —
+   nothing is hotlinked from an issuer CDN (those URLs rotate and would break
+   silently) and no bitmap is reproduced. Shapes are simplified identifiers,
+   used nominatively to tell Nitin's own cards apart. */
+function duesBrandGlyph(brand){
+  switch(brand){
+    case 'hsbc':    return `<span class="bglyph hsbc" aria-hidden="true"></span>`;
+    case 'axis':    return `<span class="bglyph axis" aria-hidden="true"></span>`;
+    case 'icici':   return `<span class="bglyph icici" aria-hidden="true"></span>`;
+    case 'amex':    return `<span class="bglyph amex" aria-hidden="true"></span>`;
+    case 'sbi':     return `<span class="bglyph sbi" aria-hidden="true"></span>`;
+    case 'federal': return `<span class="bglyph federal" aria-hidden="true"></span>`;
+    case 'gpay':    return `<span class="bglyph gpay" aria-hidden="true"></span>`;
+    default: return '';
+  }
+}
+function duesNetMark(mark,net){
+  if(mark==='mc')    return `<span class="netmk mc" title="${esc(net)}"><i></i><i></i></span>`;
+  if(mark==='visa')  return `<span class="netmk visa" title="${esc(net)}">VISA</span>`;
+  if(mark==='amex')  return `<span class="netmk amex" title="${esc(net)}">AMEX</span>`;
+  if(mark==='rupay') return `<span class="netmk rupay" title="${esc(net)}">RuPay<i></i></span>`;
+  return net?`<span class="netmk plain">${esc(net)}</span>`:'';
+}
 function duesFace(d){ return DUES_CARD_FACES[d.last4]||{product:'',net:'',bg:duesGradient(d.bank),accent:'#fff',style:'dark'}; }
 function duesGradient(bank){ return DUES_ISSUER_GRADIENTS[bank]||'linear-gradient(135deg,#3a3a42,#17171a)'; }
 function daysLeftPill(dueDateIso){
@@ -1768,8 +1811,9 @@ function viewDues(){
     const motif = f.motif ? `<div class="motif" style="background:${f.motif}${f.motifPos?';background-position:0 100%;background-size:100% 4px;background-repeat:no-repeat':''}"></div>` : '';
     return `<div class="due-card face-${f.style} st-${st}" style="background:${f.bg}">${motif}
       <div class="c-top">
-        <div><div class="bank">${esc(d.bank)}</div>
-          ${f.product?`<div class="product">${esc(f.product)}</div>`:''}</div>
+        <div class="brand-row">${duesBrandGlyph(f.brand)}<div>
+          <div class="bank">${esc(d.bank)}</div>
+          ${f.product?`<div class="product">${esc(f.product)}</div>`:''}</div></div>
         <div class="chip" aria-hidden="true"><i></i></div>
       </div>
       <div class="c-mid">
@@ -1778,7 +1822,7 @@ function viewDues(){
       </div>
       <div class="c-bot">
         <div><span class="last4">•••• ${esc(d.last4)}</span>
-          ${f.net?`<div class="netmark">${esc(f.net)}</div>`:''}</div>
+          <div class="netrow">${duesNetMark(f.mark,f.net)}</div></div>
         <div class="c-right"><div class="due-label">${label}</div>${badge}</div>
       </div>
     </div>`;

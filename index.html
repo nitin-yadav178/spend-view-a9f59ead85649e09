@@ -462,29 +462,34 @@ body.has-bulk .toast{bottom:calc(220px + env(safe-area-inset-bottom))}
 .dues-total{font-size:40px;font-weight:700;margin-top:8px;letter-spacing:-0.5px}
 .dues-total .paise{font-size:20px;font-weight:500;color:#9a9aa5}
 .dues-empty{text-align:center;color:var(--muted);padding:40px;font-size:13px;border:1px dashed var(--border);border-radius:8px;margin-top:8px}
-.dues-deck{display:flex;gap:16px;margin-top:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+.dues-deck{display:flex;gap:16px;margin-top:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
 .dues-deck::-webkit-scrollbar{height:6px}
 .dues-deck::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:3px}
+.dues-sub{font-size:11px;color:#6f6f7a;margin-top:6px;letter-spacing:.3px}
 /* Real card proportions: ISO/IEC 7810 ID-1 is 85.6x54mm = 1.586:1. */
-.due-card{position:relative;flex:0 0 302px;aspect-ratio:1.586;scroll-snap-align:start;border-radius:14px;padding:16px 18px;color:#fff;box-shadow:0 8px 20px rgb(0 0 0/.4);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.due-card::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 8%,rgba(255,255,255,.16),transparent 60%);pointer-events:none}
-.due-card.unconfirmed{opacity:.5;box-shadow:none}
-.due-card .chip{width:34px;height:25px;border-radius:5px;background:linear-gradient(135deg,#e6c87a,#b8923f 55%,#f0dda0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.due-card{position:relative;flex:0 0 302px;aspect-ratio:1.586;scroll-snap-align:start;border-radius:14px;padding:15px 17px;box-shadow:0 8px 20px rgb(0 0 0/.4);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.due-card::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 6%,rgba(255,255,255,.14),transparent 58%);pointer-events:none}
+.due-card.face-dark{color:#fff}
+.due-card.face-light{color:#14161a}
+.due-card.st-paid{opacity:.82}
+.due-card.st-paid::before{content:'';position:absolute;inset:0;border:1.5px solid rgba(6,214,160,.55);border-radius:14px;pointer-events:none;z-index:2}
+.due-card.st-unconfirmed{opacity:.72;box-shadow:none;filter:saturate(.45)}
+.due-card .chip{width:33px;height:24px;border-radius:5px;background:linear-gradient(135deg,#e6c87a,#b8923f 55%,#f0dda0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .due-card .chip i{display:block;height:100%;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.22) 9px 10px)}
 .due-card .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1}
-.due-card .bank{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.due-card .bill-gen{font-size:9px;color:rgba(255,255,255,.5);margin-top:3px}
-.due-card .amt{font-size:27px;font-weight:700;line-height:1.1;letter-spacing:-.3px;text-shadow:0 1px 4px rgba(0,0,0,.35)}
-.due-card .min-due{font-size:10px;color:rgba(255,255,255,.6);margin-top:3px}
-.due-card .c-mid{position:relative;z-index:1}
-.due-card .c-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;position:relative;z-index:1}
-.due-card .last4{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:1.6px;color:rgba(255,255,255,.92)}
-.due-card .due-label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.7);text-align:right}
-.days-pill{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;margin-top:5px}
-.dues-hint{font-size:10px;color:#6f6f7a;margin-top:2px;letter-spacing:.4px}
-.due-paid-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.3);color:#06d6a0;border-radius:10px;padding:9px 14px;font-size:12px;margin-top:8px}
-.due-unconfirmed-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(154,154,165,.12);border:1px solid rgba(154,154,165,.3);color:#9a9aa5;border-radius:10px;padding:9px 14px;font-size:12px;margin-top:8px}
-.dues-unconfirmed-head{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:20px}
+.due-card .bank{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.due-card .product{font-size:10px;margin-top:2px;letter-spacing:.3px;opacity:.72}
+.due-card .amt{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.3px}
+.due-card .min-due{font-size:10px;margin-top:3px;opacity:.62}
+.due-card .c-mid,.due-card .c-bot{position:relative;z-index:1}
+.due-card .c-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.due-card .last4{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:1.6px}
+.due-card .netmark{font-size:8.5px;letter-spacing:.6px;opacity:.6;margin-top:3px;text-transform:uppercase}
+.due-card .c-right{text-align:right}
+.due-card .due-label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;opacity:.72}
+.days-pill,.st-pill{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;margin-top:5px}
+.st-pill.paid{background:rgba(6,214,160,.9);color:#05291f}
+.st-pill.unconf{background:rgba(60,60,70,.72);color:#fff}
 </style>
 </head>
 <body>
@@ -1673,11 +1678,28 @@ function viewInsights(){
 /* ================= Dues (ported from credit-card-dashboard.html) ================= */
 function fmtDueDate(iso){ const d=new Date(iso+'T00:00:00'); return `${d.getDate()} ${d.toLocaleString('en-US',{month:'short'}).toUpperCase()}`; }
 function fmtDueGen(iso){ const d=new Date(iso+'T00:00:00'); return `${d.getDate()} ${d.toLocaleString('en-US',{month:'short'})} ${d.getFullYear()}`; }
+/* Card faces keyed by last4 = the actual PRODUCT, not the bank: "Axis Bank"
+   alone covers Atlas/Neo/Flex which look nothing alike. Colours transcribed
+   from issuer product imagery (vision-read 2026-12-30), not invented.
+   shortcut: a new card falls back to the bank gradient until its last4 is
+   added here — add one when a new card's first bill arrives. */
+const DUES_CARD_FACES={
+  '0262':{product:'TravelOne',   net:'Mastercard World', bg:'linear-gradient(118deg,#0f1012 0%,#1a1c1f 48%,#2a2d31 100%)', accent:'#db0011', style:'dark'},
+  '5519':{product:'Live+',       net:'Visa Infinite',    bg:'linear-gradient(118deg,#f3f4f6 0%,#dfe3e8 55%,#c3c9d2 100%)', accent:'#db0011', style:'light'},
+  '1512':{product:'Neo',         net:'RuPay',            bg:'linear-gradient(118deg,#2b0a18 0%,#7a1030 55%,#c2185b 100%)', accent:'#ffffff', style:'dark'},
+  '2144':{product:'Atlas',       net:'Visa Signature',   bg:'linear-gradient(118deg,#0b1f2a 0%,#123a4d 55%,#1e6f82 100%)', accent:'#ffffff', style:'dark'},
+  '6409':{product:'Google Pay Flex', net:'RuPay',        bg:'linear-gradient(118deg,#ffffff 0%,#f6f7f9 62%,#9c0f45 62%,#8c0d3e 100%)', accent:'#5f6368', style:'light'},
+  '5016':{product:'Amazon Pay',  net:'Visa',             bg:'linear-gradient(118deg,#0a0a0a 0%,#141414 60%,#1f1f1f 100%)', accent:'#ff9900', style:'dark'},
+  '2007':{product:'Platinum Travel', net:'Amex',         bg:'linear-gradient(118deg,#c9ccd1 0%,#e6e8eb 45%,#aab0b8 100%)', accent:'#2e6ea6', style:'light'},
+  '3263':{product:'PULSE',       net:'Visa',             bg:'linear-gradient(118deg,#101418 0%,#1b2530 55%,#2b3a4a 100%)', accent:'#5ac8fa', style:'dark'},
+  '6536':{product:'Scapia',      net:'Visa',             bg:'linear-gradient(118deg,#0d1b16 0%,#12382a 55%,#1a6b4a 100%)', accent:'#2ee6a8', style:'dark'},
+};
 const DUES_ISSUER_GRADIENTS={
   'HSBC Bank':'linear-gradient(135deg,#6b0f1a,#1a0c0c)','Axis Bank':'linear-gradient(135deg,#7a1f3d,#2b0f1f)',
   'ICICI Bank':'linear-gradient(135deg,#b5591a,#3a1a05)','AMEX':'linear-gradient(135deg,#1f6f6f,#0d2b2b)',
   'SBI':'linear-gradient(135deg,#1d4e7a,#0c1c2e)','Federal Bank':'linear-gradient(135deg,#2a5c3a,#0f1f14)',
 };
+function duesFace(d){ return DUES_CARD_FACES[d.last4]||{product:'',net:'',bg:duesGradient(d.bank),accent:'#fff',style:'dark'}; }
 function duesGradient(bank){ return DUES_ISSUER_GRADIENTS[bank]||'linear-gradient(135deg,#3a3a42,#17171a)'; }
 function daysLeftPill(dueDateIso){
   const days=Math.ceil((new Date(dueDateIso+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
@@ -1706,36 +1728,46 @@ function viewDues(){
   const unconfirmed=dues.filter(d=>duesIsUnconfirmed(d));
   const live=dues.filter(d=>!d.paid&&!duesIsUnconfirmed(d));
   const totalDue=live.reduce((s,d)=>s+d.totalDue,0);
-  const cards=live.map(d=>`
-    <div class="due-card" style="background:${duesGradient(d.bank)}">
+  // Every card gets a face in the rail; state only changes the footer badge,
+  // so a paid card still looks like the card it is instead of a text strip.
+  const ordered=[...live,...unconfirmed.filter(d=>!d.paid),...paid];
+  const cardEl=d=>{
+    const f=duesFace(d), st=d.paid?'paid':(duesIsUnconfirmed(d)?'unconfirmed':'due');
+    const badge = st==='paid'
+      ? `<span class="st-pill paid">✓ Paid ${d.paidDate?fmtDueGen(d.paidDate):''}</span>`
+      : st==='unconfirmed'
+        ? `<span class="st-pill unconf">No payment record</span>`
+        : daysLeftPill(d.dueDate);
+    const label = st==='paid' ? `Paid ${fmt(d.paidAmount||d.totalDue)}`
+                : st==='unconfirmed' ? `Was due ${fmtDueDate(d.dueDate)}`
+                : `Due ${fmtDueDate(d.dueDate)}`;
+    return `<div class="due-card face-${f.style} st-${st}" style="background:${f.bg}">
       <div class="c-top">
         <div><div class="bank">${esc(d.bank)}</div>
-          <div class="bill-gen">Billed ${fmtDueGen(d.billDate)}</div></div>
+          ${f.product?`<div class="product">${esc(f.product)}</div>`:''}</div>
         <div class="chip" aria-hidden="true"><i></i></div>
       </div>
       <div class="c-mid">
         <div class="amt">${fmt(d.totalDue)}</div>
-        <div class="min-due">Min due ${fmt(d.minDue)}</div>
+        <div class="min-due">${st==='due'?`Min due ${fmt(d.minDue)}`:`Billed ${fmtDueGen(d.billDate)}`}</div>
       </div>
       <div class="c-bot">
-        <span class="last4">•••• ${esc(d.last4)}</span>
-        <div><div class="due-label">Due ${fmtDueDate(d.dueDate)}</div>${daysLeftPill(d.dueDate)}</div>
+        <div><span class="last4">•••• ${esc(d.last4)}</span>
+          ${f.net?`<div class="netmark">${esc(f.net)}</div>`:''}</div>
+        <div class="c-right"><div class="due-label">${label}</div>${badge}</div>
       </div>
-    </div>`).join('');
-  const paidStrips=paid.map(d=>`
-    <div class="due-paid-strip"><span>${esc(d.bank)} •••• ${esc(d.last4)} — ${fmt(d.totalDue)} paid on ${d.paidDate?fmtDueGen(d.paidDate):'—'}</span><span>✓ Paid</span></div>`).join('');
-  const unconfirmedStrips=unconfirmed.map(d=>`
-    <div class="due-unconfirmed-strip"><span>${esc(d.bank)} •••• ${esc(d.last4)} — ${fmt(d.totalDue)} was due ${fmtDueDate(d.dueDate)}</span><span>No payment record</span></div>`).join('');
+    </div>`;
+  };
   return `<div class="stack">
     <div class="dues-panel">
       <div class="dues-head">Statement due for ${live.length} card${live.length===1?'':'s'}</div>
       <div class="dues-total">${fmt(totalDue)}</div>
-      ${live.length?`<div class="dues-deck">${cards}</div>`:'<div style="margin-top:16px;color:#9a9aa5;font-size:13px">All caught up — no dues pending.</div>'}
+      <div class="dues-sub">${paid.length} paid · ${unconfirmed.length} unconfirmed · ${dues.length} cards tracked</div>
+      ${ordered.length?`<div class="dues-deck">${ordered.map(cardEl).join('')}</div>`:'<div style="margin-top:16px;color:#9a9aa5;font-size:13px">All caught up — no dues pending.</div>'}
     </div>
-    ${paidStrips}
-    ${unconfirmed.length?`<p class="dues-unconfirmed-head">Unconfirmed — no payment record</p>${unconfirmedStrips}`:''}
   </div>`;
 }
+
 
 /* ================= Cards ================= */
 function viewCards(){

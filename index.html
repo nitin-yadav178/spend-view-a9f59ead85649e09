@@ -469,6 +469,7 @@ body.has-bulk .toast{bottom:calc(220px + env(safe-area-inset-bottom))}
 /* Real card proportions: ISO/IEC 7810 ID-1 is 85.6x54mm = 1.586:1. */
 .due-card{position:relative;flex:0 0 302px;aspect-ratio:1.586;scroll-snap-align:start;border-radius:14px;padding:15px 17px;box-shadow:0 8px 20px rgb(0 0 0/.4);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
 .due-card::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 6%,rgba(255,255,255,.14),transparent 58%);pointer-events:none}
+.due-card .motif{position:absolute;inset:0;pointer-events:none;z-index:0}
 .due-card.face-dark{color:#fff}
 .due-card.face-light{color:#14161a}
 .due-card.st-paid{opacity:.82}
@@ -1684,16 +1685,39 @@ function fmtDueGen(iso){ const d=new Date(iso+'T00:00:00'); return `${d.getDate(
    shortcut: a new card falls back to the bank gradient until its last4 is
    added here — add one when a new card's first bill arrives. */
 const DUES_CARD_FACES={
-  '0262':{product:'TravelOne',   net:'Mastercard World', bg:'linear-gradient(118deg,#0f1012 0%,#1a1c1f 48%,#2a2d31 100%)', accent:'#db0011', style:'dark'},
-  '5519':{product:'Live+',       net:'Visa Infinite',    bg:'linear-gradient(118deg,#f3f4f6 0%,#dfe3e8 55%,#c3c9d2 100%)', accent:'#db0011', style:'light'},
-  '1512':{product:'Neo',         net:'RuPay',            bg:'linear-gradient(118deg,#2b0a18 0%,#7a1030 55%,#c2185b 100%)', accent:'#ffffff', style:'dark'},
-  '2144':{product:'Atlas',       net:'Visa Signature',   bg:'linear-gradient(118deg,#0b1f2a 0%,#123a4d 55%,#1e6f82 100%)', accent:'#ffffff', style:'dark'},
-  '6409':{product:'Google Pay Flex', net:'RuPay',        bg:'linear-gradient(118deg,#ffffff 0%,#f6f7f9 62%,#9c0f45 62%,#8c0d3e 100%)', accent:'#5f6368', style:'light'},
-  '5016':{product:'Amazon Pay',  net:'Visa',             bg:'linear-gradient(118deg,#0a0a0a 0%,#141414 60%,#1f1f1f 100%)', accent:'#ff9900', style:'dark'},
-  '2007':{product:'Platinum Travel', net:'Amex',         bg:'linear-gradient(118deg,#c9ccd1 0%,#e6e8eb 45%,#aab0b8 100%)', accent:'#2e6ea6', style:'light'},
-  '3263':{product:'PULSE',       net:'Visa',             bg:'linear-gradient(118deg,#101418 0%,#1b2530 55%,#2b3a4a 100%)', accent:'#5ac8fa', style:'dark'},
-  '6536':{product:'Scapia',      net:'Visa',             bg:'linear-gradient(118deg,#0d1b16 0%,#12382a 55%,#1a6b4a 100%)', accent:'#2ee6a8', style:'dark'},
+  // motif = a per-card decorative layer (CSS gradients only, no issuer logos or
+  // artwork). Each one echoes the real card's recognisable design cue: a tint
+  // sweep, a brand-colour band, a curve. Never the bank/network mark itself.
+  '0262':{product:'TravelOne', net:'Mastercard World', style:'dark', accent:'#db0011',
+    bg:'linear-gradient(118deg,#0b0c0e 0%,#17191c 46%,#26292e 100%)',
+    motif:'linear-gradient(118deg,transparent 76%,rgba(219,0,17,.85) 76%,rgba(219,0,17,.85) 80%,transparent 80%),radial-gradient(55% 110% at 112% 46%,rgba(219,0,17,.22),transparent 62%)'},
+  '5519':{product:'Live+', net:'Visa Infinite', style:'light', accent:'#db0011',
+    bg:'linear-gradient(118deg,#fbfbfc 0%,#e9ecf0 52%,#ccd2da 100%)',
+    motif:'linear-gradient(104deg,transparent 56%,rgba(219,0,17,.82) 56%,rgba(219,0,17,.82) 62%,rgba(0,74,145,.78) 62%,rgba(0,74,145,.78) 69%,transparent 69%)'},
+  '1512':{product:'Neo', net:'RuPay', style:'dark', accent:'#ff5fa2',
+    bg:'linear-gradient(118deg,#23060f 0%,#6d0f2c 54%,#c2185b 100%)',
+    motif:'radial-gradient(75% 130% at 100% 0%,rgba(255,95,162,.4),transparent 58%),linear-gradient(118deg,transparent 72%,rgba(255,255,255,.16) 72%,rgba(255,255,255,.16) 76%,transparent 76%)'},
+  '2144':{product:'Atlas', net:'Visa Signature', style:'dark', accent:'#7fd4e3',
+    bg:'linear-gradient(118deg,#07161f 0%,#103647 54%,#1d6c80 100%)',
+    motif:'repeating-linear-gradient(118deg,transparent 0 16px,rgba(127,212,227,.09) 16px 17px),radial-gradient(70% 110% at 96% 8%,rgba(127,212,227,.3),transparent 60%)'},
+  '6409':{product:'Google Pay Flex', net:'RuPay', style:'light', accent:'#5f6368',
+    bg:'linear-gradient(118deg,#ffffff 0%,#f7f8fa 100%)',
+    motif:'linear-gradient(90deg,#4285f4 0 25%,#ea4335 25% 50%,#fbbc04 50% 75%,#34a853 75% 100%)',
+    motifPos:'bottom left/100% 4px no-repeat'},
+  '5016':{product:'Amazon Pay', net:'Visa', style:'dark', accent:'#ff9900',
+    bg:'linear-gradient(118deg,#060606 0%,#121212 58%,#1d1d1d 100%)',
+    motif:'radial-gradient(120% 40% at 50% 132%,transparent 0 76%,rgba(255,153,0,.9) 76% 82%,transparent 83%),radial-gradient(60% 100% at 100% 0%,rgba(255,153,0,.18),transparent 60%)'},
+  '2007':{product:'Platinum Travel', net:'Amex', style:'light', accent:'#2e6ea6',
+    bg:'linear-gradient(118deg,#d7dade 0%,#f0f2f4 42%,#b3b9c1 100%)',
+    motif:'repeating-linear-gradient(118deg,transparent 0 13px,rgba(255,255,255,.4) 13px 15px,transparent 15px 28px),linear-gradient(118deg,transparent 80%,rgba(46,110,166,.42) 80%,rgba(46,110,166,.42) 84%,transparent 84%)'},
+  '3263':{product:'PULSE', net:'Visa', style:'dark', accent:'#5ac8fa',
+    bg:'linear-gradient(118deg,#0b0f14 0%,#17222e 56%,#293a4c 100%)',
+    motif:'linear-gradient(transparent 0 70%,rgba(90,200,250,.42) 70% 71%,transparent 71%),radial-gradient(60% 110% at 96% 6%,rgba(90,200,250,.26),transparent 62%)'},
+  '6536':{product:'Scapia', net:'Visa', style:'dark', accent:'#2ee6a8',
+    bg:'linear-gradient(118deg,#071410 0%,#103425 56%,#17694a 100%)',
+    motif:'radial-gradient(80% 130% at 4% 100%,rgba(46,230,168,.3),transparent 58%),linear-gradient(118deg,transparent 78%,rgba(46,230,168,.42) 78%,rgba(46,230,168,.42) 81%,transparent 81%)'},
 };
+
 const DUES_ISSUER_GRADIENTS={
   'HSBC Bank':'linear-gradient(135deg,#6b0f1a,#1a0c0c)','Axis Bank':'linear-gradient(135deg,#7a1f3d,#2b0f1f)',
   'ICICI Bank':'linear-gradient(135deg,#b5591a,#3a1a05)','AMEX':'linear-gradient(135deg,#1f6f6f,#0d2b2b)',
@@ -1741,7 +1765,8 @@ function viewDues(){
     const label = st==='paid' ? `Paid ${fmt(d.paidAmount||d.totalDue)}`
                 : st==='unconfirmed' ? `Was due ${fmtDueDate(d.dueDate)}`
                 : `Due ${fmtDueDate(d.dueDate)}`;
-    return `<div class="due-card face-${f.style} st-${st}" style="background:${f.bg}">
+    const motif = f.motif ? `<div class="motif" style="background:${f.motif}${f.motifPos?';background-position:0 100%;background-size:100% 4px;background-repeat:no-repeat':''}"></div>` : '';
+    return `<div class="due-card face-${f.style} st-${st}" style="background:${f.bg}">${motif}
       <div class="c-top">
         <div><div class="bank">${esc(d.bank)}</div>
           ${f.product?`<div class="product">${esc(f.product)}</div>`:''}</div>

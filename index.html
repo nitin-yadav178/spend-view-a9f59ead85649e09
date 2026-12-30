@@ -462,23 +462,26 @@ body.has-bulk .toast{bottom:calc(220px + env(safe-area-inset-bottom))}
 .dues-total{font-size:40px;font-weight:700;margin-top:8px;letter-spacing:-0.5px}
 .dues-total .paise{font-size:20px;font-weight:500;color:#9a9aa5}
 .dues-empty{text-align:center;color:var(--muted);padding:40px;font-size:13px;border:1px dashed var(--border);border-radius:8px;margin-top:8px}
-.dues-deck{position:relative;margin-top:28px}
-.due-card{position:relative;border-radius:16px;padding:18px 20px;color:#fff;box-shadow:0 10px 24px rgb(0 0 0/.35);overflow:hidden}
-/* Defect A fix: identity row (bank+last4) sits at the BOTTOM of each card —
-   the peeking strip of every stacked-but-covered card is its bottom edge
-   (stacking overlaps downward over the card below), so the bottom is what
-   stays visible; the top amount/due-date block is what gets covered. */
-.due-card .id-row{font-size:13px;font-weight:600;letter-spacing:.3px;margin-top:2px}
-.due-card .id-row .last4{font-size:12px;font-weight:500;color:rgba(255,255,255,.65)}
-.due-card + .due-card{margin-top:-42px}
-.due-card.front{margin-top:10px}
-.due-card.unconfirmed{opacity:.55;box-shadow:none}
-.due-card .amt{font-size:26px;font-weight:700;margin-top:6px;line-height:1.15}
-.due-card .meta-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:0}
-.due-card .due-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.7)}
-.due-card .min-due{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px}
-.due-card .bill-gen{font-size:10px;color:rgba(255,255,255,.45);margin-bottom:12px}
-.days-pill{font-size:10px;font-weight:600;padding:4px 10px;border-radius:12px;white-space:nowrap}
+.dues-deck{display:flex;gap:16px;margin-top:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+.dues-deck::-webkit-scrollbar{height:6px}
+.dues-deck::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:3px}
+/* Real card proportions: ISO/IEC 7810 ID-1 is 85.6x54mm = 1.586:1. */
+.due-card{position:relative;flex:0 0 302px;aspect-ratio:1.586;scroll-snap-align:start;border-radius:14px;padding:16px 18px;color:#fff;box-shadow:0 8px 20px rgb(0 0 0/.4);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.due-card::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 8%,rgba(255,255,255,.16),transparent 60%);pointer-events:none}
+.due-card.unconfirmed{opacity:.5;box-shadow:none}
+.due-card .chip{width:34px;height:25px;border-radius:5px;background:linear-gradient(135deg,#e6c87a,#b8923f 55%,#f0dda0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.due-card .chip i{display:block;height:100%;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.22) 9px 10px)}
+.due-card .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1}
+.due-card .bank{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.due-card .bill-gen{font-size:9px;color:rgba(255,255,255,.5);margin-top:3px}
+.due-card .amt{font-size:27px;font-weight:700;line-height:1.1;letter-spacing:-.3px;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.due-card .min-due{font-size:10px;color:rgba(255,255,255,.6);margin-top:3px}
+.due-card .c-mid{position:relative;z-index:1}
+.due-card .c-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;position:relative;z-index:1}
+.due-card .last4{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:1.6px;color:rgba(255,255,255,.92)}
+.due-card .due-label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.7);text-align:right}
+.days-pill{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;margin-top:5px}
+.dues-hint{font-size:10px;color:#6f6f7a;margin-top:2px;letter-spacing:.4px}
 .due-paid-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.3);color:#06d6a0;border-radius:10px;padding:9px 14px;font-size:12px;margin-top:8px}
 .due-unconfirmed-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(154,154,165,.12);border:1px solid rgba(154,154,165,.3);color:#9a9aa5;border-radius:10px;padding:9px 14px;font-size:12px;margin-top:8px}
 .dues-unconfirmed-head{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:20px}
@@ -1703,14 +1706,20 @@ function viewDues(){
   const unconfirmed=dues.filter(d=>duesIsUnconfirmed(d));
   const live=dues.filter(d=>!d.paid&&!duesIsUnconfirmed(d));
   const totalDue=live.reduce((s,d)=>s+d.totalDue,0);
-  const cards=live.map((d,i)=>`
-    <div class="due-card${i===0?' front':''}" style="background:${duesGradient(d.bank)};z-index:${live.length-i}">
-      <div class="bill-gen">Bill generated ${fmtDueGen(d.billDate)}${d.paidAmount?` · ${fmt(d.paidAmount)} paid so far`:''}</div>
-      <div class="meta-row">
-        <div class="id-row">${esc(d.bank)} <span class="last4">•••• ${esc(d.last4)}</span>
-          <div class="amt">${fmt(d.totalDue)}</div><div class="min-due">Min due ${fmt(d.minDue)}</div></div>
-        <div style="text-align:right"><div class="due-label">Due on ${fmtDueDate(d.dueDate)}</div>
-          <div style="margin-top:6px">${daysLeftPill(d.dueDate)}</div></div>
+  const cards=live.map(d=>`
+    <div class="due-card" style="background:${duesGradient(d.bank)}">
+      <div class="c-top">
+        <div><div class="bank">${esc(d.bank)}</div>
+          <div class="bill-gen">Billed ${fmtDueGen(d.billDate)}</div></div>
+        <div class="chip" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="c-mid">
+        <div class="amt">${fmt(d.totalDue)}</div>
+        <div class="min-due">Min due ${fmt(d.minDue)}</div>
+      </div>
+      <div class="c-bot">
+        <span class="last4">•••• ${esc(d.last4)}</span>
+        <div><div class="due-label">Due ${fmtDueDate(d.dueDate)}</div>${daysLeftPill(d.dueDate)}</div>
       </div>
     </div>`).join('');
   const paidStrips=paid.map(d=>`
